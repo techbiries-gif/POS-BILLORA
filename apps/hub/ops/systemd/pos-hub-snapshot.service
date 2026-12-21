@@ -1,0 +1,15 @@
+[Unit]
+Description=POS Hub nightly snapshot backup
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=poshub
+Group=poshub
+ExecStart=/opt/pos-hub/current/bin/pos-hub snapshot
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/pos-hub
+NoNewPrivileges=yes
+Environment=POS_HUB_CONFIG=/etc/pos-hub/hub.json

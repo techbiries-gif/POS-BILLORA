@@ -1,0 +1,20 @@
+{
+  "name": "@pos-base/escpos-transport",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./test-support": "./test-support/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "printer-sim": "tsx test-support/printer-sim.ts"
+  },
+  "devDependencies": {
+    "@pos-base/core": "workspace:*",
+    "@types/node": "^22",
+    "tsx": "^4"
+  }
+}

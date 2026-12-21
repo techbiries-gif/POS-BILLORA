@@ -1,0 +1,34 @@
+.no-sale__reasons {
+  border: 1px solid var(--dl-hairline, #d8d8d2);
+  border-radius: 6px;
+  padding: var(--dl-space-2);
+  margin: var(--dl-space-3) 0;
+  display: flex;
+  flex-direction: column;
+}
+.no-sale__reason {
+  display: flex;
+  align-items: center;
+  gap: var(--dl-space-3);
+  min-height: 48px;
+  padding: 0 var(--dl-space-2);
+}
+.no-sale__reason input {
+  width: 22px;
+  height: 22px;
+}
+.no-sale__other {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-1);
+}
+.no-sale__other input {
+  min-height: 48px;
+  padding: 0 var(--dl-space-3);
+  font: inherit;
+}
+.no-sale__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--dl-space-3);
+}

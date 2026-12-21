@@ -1,0 +1,43 @@
+/* Daylight base: page defaults, focus ring, numerals. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--dl-bg);
+  color: var(--dl-text);
+  font-family: var(--dl-font-sans);
+  font-size: var(--dl-text-md);
+  line-height: 1.45;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--dl-font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--dl-focus);
+  outline-offset: 2px;
+}
+code,
+kbd,
+samp,
+.dl-mono {
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,25 @@
+[Unit]
+Description=POS Hub Service
+After=network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=poshub
+Group=poshub
+ExecStart=/opt/pos-hub/current/bin/pos-hub
+Restart=always
+RestartSec=2
+RestartPreventExitStatus=78
+TimeoutStopSec=15
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/pos-hub /etc/pos-hub
+NoNewPrivileges=yes
+Environment=POS_HUB_CONFIG=/etc/pos-hub/hub.json
+
+[Install]
+WantedBy=multi-user.target

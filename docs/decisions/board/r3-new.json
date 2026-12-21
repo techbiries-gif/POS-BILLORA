@@ -1,0 +1,101 @@
+[
+ {"id":"d-print-down","area":"Release 1 · Store setup","urgent":true,
+  "question":"How do receipts print when the store hub is down?",
+  "why":"Tills keep selling when the hub fails, but a browser app can't send to a network printer by itself. BIR expects a printed invoice for every sale. I recommend B: no extra software on the tills, and printers that support it are common (Epson TM-m30, Star mC-Print).",
+  "recommended":"b",
+  "options":[
+   {"id":"a","name":"Small print helper on each till","summary":"A tiny program installed on every till device that the app hands print jobs to.","pros":["Works with any network printer","Also handles the cash drawer"],"cons":["Software to install and update on every till","Not possible on locked-down tablets"],"sub":[]},
+   {"id":"b","name":"Printers that accept web print jobs","summary":"Buy printers with built-in web printing (Epson ePOS / Star WebPRNT); the till prints to them directly when the hub is gone.","pros":["Nothing to install on tills","Same printer works through the hub normally"],"cons":["Limits which printer models you can sell","Slightly pricier printers"],"sub":[]},
+   {"id":"c","name":"USB backup printer per till","summary":"Each till has a small USB printer driven straight from the browser, used only when the hub is down.","pros":["Fully independent of the network"],"cons":["One more printer per till","Only works in Chrome-based browsers"],"sub":[]}
+  ]},
+ {"id":"d-https","area":"Release 1 · Store setup",
+  "question":"How do tills connect securely to the hub on the shop network?",
+  "why":"The till app only works offline if it is loaded over a secure (https) address. I recommend A: it works on any device with no setup at the till.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"A real web address per hub","summary":"Each hub gets its own name like store-123.pos-base.ph with a normal certificate that renews itself.","pros":["Zero setup on tills","Works on tablets and PCs alike"],"cons":["Needs our domain and a renewal service","Hub must reach the internet every couple of months"],"sub":[]},
+   {"id":"b","name":"Store-made certificate","summary":"The hub makes its own certificate and each till is told to trust it.","pros":["No internet needed ever"],"cons":["Fiddly install on every till","Some tablets refuse custom certificates"],"sub":[]},
+   {"id":"c","name":"Browser setting on managed tills","summary":"Chrome on every till is configured to treat the hub's address as secure.","pros":["Simplest technically"],"cons":["Only works on Chrome devices you manage","Fragile across browser updates"],"sub":[]}
+  ]},
+ {"id":"d-hub-update","area":"Release 1 · Store setup",
+  "question":"How is the hub software installed and updated?",
+  "why":"Hubs sit in many stores with nobody technical on site. I recommend A: updates happen by themselves and roll back if something breaks.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Self-updating with automatic rollback","summary":"Signed update bundles, two slots on the box; a bad update switches back by itself.","pros":["No store visit for updates","A failed update can't stop the store"],"cons":["More to build up front"],"sub":[]},
+   {"id":"b","name":"Standard Linux packages","summary":"Install and update through a private package repository.","pros":["Well-known tooling"],"cons":["Rollback is manual","Needs someone to trigger or schedule updates"],"sub":[]},
+   {"id":"c","name":"Containers (Docker)","summary":"The hub runs as containers that are pulled and restarted.","pros":["Easy to reproduce"],"cons":["Heavier on a small box","Harder to recover after power cuts"],"sub":[]}
+  ]},
+ {"id":"d-vat-trunc","area":"Release 1 · Tax and receipts","urgent":true,
+  "question":"With truncation, how is VAT worked out on a ₱1,000 bill?",
+  "why":"Truncating both VATable and VAT can lose a centavo, so the two no longer add up to the total. The handwritten note shows VATable 892.85. I recommend A: the receipt always adds up exactly, and VATable matches the note.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"VAT = total − VATable","summary":"VATable 892.85 (truncated), VAT 107.15. Always adds up to ₱1,000.00.","pros":["Receipt always balances","Matches the note's VATable"],"cons":["VAT is 1 centavo off 12% × VATable"],"sub":[]},
+   {"id":"b","name":"VAT = 12% of VATable, both truncated","summary":"VATable 892.85, VAT 107.14 — as written on the note. Adds up to 999.99.","pros":["Each figure matches the note"],"cons":["Lines don't add up to the total","Accumulates centavo gaps on Z reports"],"sub":[]},
+   {"id":"c","name":"Truncate VAT, derive VATable","summary":"VAT 107.14, VATable 892.86. Always adds up.","pros":["Receipt always balances"],"cons":["VATable differs from the note","SC/PWD discount base changes by a centavo"],"sub":[]}
+  ]},
+ {"id":"d-service-charge","area":"Release 1 · Tax and receipts",
+  "question":"Is a service charge in release 1?",
+  "why":"Many restaurants add 10%. How it interacts with SC/PWD matters for the receipt. I recommend B.",
+  "recommended":"b",
+  "options":[
+   {"id":"a","name":"Not in release 1","summary":"Add it with tables in release 2.","pros":["Smaller first release"],"cons":["Restaurants that charge it can't use release 1"],"sub":[]},
+   {"id":"b","name":"% per sales category, before VAT, not on the SC/PWD share","summary":"Set per category (e.g. dine-in 10%, take-out 0%), worked out on the amount before VAT, and not charged on the SC/PWD diner's share.","pros":["Matches common PH practice","Configurable per outlet"],"cons":["More receipt lines to explain"],"sub":[]},
+   {"id":"c","name":"Flat % on the full bill for everyone","summary":"A single percentage on the gross total.","pros":["Simplest"],"cons":["Overcharges SC/PWD diners","Likely to draw BIR or customer complaints"],"sub":[]}
+  ]},
+ {"id":"d-void-series","area":"Release 1 · Tax and receipts",
+  "question":"How are void and refund slips numbered?",
+  "why":"BIR wants every printed document traceable. I recommend A: each till has its own void/refund numbers, separate from invoice numbers.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Own series per till","summary":"Void/refund slips get their own running number on each till.","pros":["Invoice numbers never skip","Easy audit per till"],"cons":["Two counters per till"],"sub":[]},
+   {"id":"b","name":"One series for the whole store","summary":"Store-wide void/refund numbering through the hub.","pros":["One list per store"],"cons":["Breaks when the hub is down"],"sub":[]},
+   {"id":"c","name":"Same series as invoices","summary":"A void slip takes the next invoice number.","pros":["One counter"],"cons":["Invoice numbers look like they skip sales","Confusing for auditors"],"sub":[]}
+  ]},
+ {"id":"d-business-day","area":"Release 1 · Day-end",
+  "question":"When does a business day end?",
+  "why":"Restaurants trade past midnight; the Z reading and BIR date follow the business day. I recommend A.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Fixed cut-off time per store","summary":"e.g. 6:00 am; sales before that count to the previous day.","pros":["Predictable","Late-night sales stay on the right day"],"cons":["Needs setting per store"],"sub":[]},
+   {"id":"b","name":"Midnight","summary":"Calendar day, the same for every store.","pros":["Simplest"],"cons":["Late-night service splits across two days"],"sub":[]},
+   {"id":"c","name":"Whenever the Z reading is run","summary":"The day ends when the manager runs Z.","pros":["Flexible"],"cons":["Forgotten Z means very long days","Harder to match to calendar dates"],"sub":[]}
+  ]},
+ {"id":"d-training","area":"Release 1 · Day-end",
+  "question":"Is there a training mode in release 1?",
+  "why":"New staff need practice, but BIR is strict about anything that looks like a receipt. I recommend B.",
+  "recommended":"b",
+  "options":[
+   {"id":"a","name":"No training mode yet","summary":"Train on a demo business instead.","pros":["No compliance risk"],"cons":["Training needs a separate setup"],"sub":[]},
+   {"id":"b","name":"Training mode, clearly marked","summary":"Supervisor switches a till to training; slips print \"TRAINING — NOT A SALES INVOICE\", nothing touches invoice numbers or readings.","pros":["Train on the real menu and till"],"cons":["Must be shown to the BIR consultant"],"sub":[]},
+   {"id":"c","name":"Training on a separate demo till","summary":"A dedicated non-registered device for practice.","pros":["Fully isolated"],"cons":["Extra device","Menu has to be copied over"],"sub":[]}
+  ]},
+ {"id":"d-onboarding","area":"Release 1 · Running the service",
+  "question":"How does a new restaurant get onto the system?",
+  "why":"Each business has BIR registration details that must be right before the first sale. I recommend B.",
+  "recommended":"b",
+  "options":[
+   {"id":"a","name":"Self-serve sign-up","summary":"Anyone signs up and sets up their business.","pros":["Grows without staff"],"cons":["Wrong BIR details go straight to receipts"],"sub":[]},
+   {"id":"b","name":"Set up by our team, owner invited","summary":"Your team creates the business and BIR details, then invites the owner.","pros":["BIR details checked before go-live","Fits installing hubs on site"],"cons":["Needs your team for every new customer"],"sub":[]},
+   {"id":"c","name":"Self-serve, then approval","summary":"Owner signs up; your team approves before selling is enabled.","pros":["Less data entry for your team"],"cons":["Two steps to build"],"sub":[]}
+  ]},
+ {"id":"d-store-prices","area":"Release 1 · Running the service",
+  "question":"Can prices differ between stores of the same business?",
+  "why":"Affects the menu setup and how menus sync. I recommend A for release 1; the 10 price levels already cover most needs.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Same menu and prices for all stores","summary":"One menu per business; price levels handle dine-in vs take-out etc.","pros":["Simplest to set up and sync"],"cons":["A mall branch can't charge more"],"sub":[]},
+   {"id":"b","name":"Store price overrides","summary":"One menu; individual items can have a different price in a given store.","pros":["Covers mall/airport pricing"],"cons":["More screens and sync data"],"sub":[]},
+   {"id":"c","name":"Separate menu per store","summary":"Each store has its own full menu.","pros":["Total flexibility"],"cons":["Lots of duplicate upkeep"],"sub":[]}
+  ]},
+ {"id":"d-hub-auth","area":"Release 1 · Running the service",
+  "question":"How does each hub prove who it is to the cloud?",
+  "why":"A hub must only see and send its own store's data. I recommend A: hubs pass through the same access rules as people, so there is one security model to get right.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Each hub has its own login","summary":"A hub is a cloud user limited to its own store.","pros":["One set of access rules","Easy to revoke a stolen hub"],"cons":["Hub accounts mixed in with people's"],"sub":[]},
+   {"id":"b","name":"Signed tokens issued by the cloud","summary":"The cloud hands each hub a short-lived signed pass.","pros":["Fine-grained control"],"cons":["Custom code to keep secure"],"sub":[]},
+   {"id":"c","name":"API key per store","summary":"Hubs send a secret key to a gateway function.","pros":["Simple"],"cons":["Every request goes through custom code","Keys leak more easily"],"sub":[]}
+  ]}
+]

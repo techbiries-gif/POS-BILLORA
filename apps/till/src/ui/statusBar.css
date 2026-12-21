@@ -1,0 +1,35 @@
+.dl-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dl-space-2) var(--dl-space-4);
+  min-height: 32px;
+  padding: var(--dl-space-1) var(--dl-space-4);
+  border-bottom: 1px solid var(--dl-border);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font-family: var(--dl-font-sans);
+  font-size: var(--dl-text-sm);
+}
+.dl-statusbar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dl-space-2);
+}
+.dl-statusbar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dl-accent);
+  flex: none;
+}
+.dl-statusbar--standalone .dl-statusbar__dot {
+  background: var(--dl-warning);
+}
+.dl-statusbar__warn {
+  padding: 0 var(--dl-space-2);
+  border-radius: var(--dl-radius);
+  background: var(--dl-warning-bg);
+  color: var(--dl-warning);
+  font-weight: 600;
+}

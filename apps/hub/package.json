@@ -1,0 +1,39 @@
+{
+  "name": "@pos-base/hub",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/main.ts",
+    "./contract": "./contract/index.ts",
+    "./test-support/system-hub": "./test-support/system-hub.ts",
+    "./test-support/system-master": "./test-support/system-master.ts",
+    "./test-support/fake-cloud-server": "./test-support/fake-cloud-server.ts",
+    "./test-support/fake-cloud": "./test-support/fake-cloud.ts",
+    "./test-support/journal-reader": "./test-support/journal-reader.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "release:build": "tsx ops/build-release.ts",
+    "test:slow": "POS_HUB_SLOW=1 vitest run test/durability.test.ts"
+  },
+  "dependencies": {
+    "fastify": "^5",
+    "better-sqlite3": "^11",
+    "zod": "^3",
+    "pino": "^9",
+    "undici": "^7",
+    "@supabase/supabase-js": "^2",
+    "acme-client": "^5",
+    "@pos-base/cloud-contract": "workspace:*",
+    "@pos-base/core": "workspace:*",
+    "@pos-base/escpos-transport": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7",
+    "@types/node": "^22",
+    "tsx": "^4",
+    "vitest": "^2"
+  }
+}

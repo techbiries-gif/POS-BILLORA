@@ -1,0 +1,20 @@
+[
+ {"id":"d-sc-vat","area":"Release 1 · Tax and receipts","urgent":true,
+  "question":"Is the service charge itself charged 12% VAT?",
+  "why":"You chose a service charge per sales category, worked out before VAT. In the Philippines, service charges normally count as part of a VAT-registered business's gross receipts, so they carry VAT. I recommend A. This is the last thing blocking the tax engine.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Yes, VAT on the service charge","summary":"10% service charge on a ₱1,000 bill (₱892.85 before VAT) adds ₱89.28 + ₱10.71 VAT.","pros":["Matches how BIR usually treats service charges","Receipt VAT lines cover everything"],"cons":["Slightly higher bill for the diner"],"sub":[]},
+   {"id":"b","name":"No, shown outside VAT","summary":"The service charge is a separate line with no VAT.","pros":["Simpler bill"],"cons":["Likely under-declares VAT","Risky at accreditation"],"sub":[]},
+   {"id":"c","name":"A setting per business","summary":"Each business chooses, defaulting to VAT on.","pros":["Covers unusual cases (e.g. PEZA or non-VAT outlets)"],"cons":["One more setting to get wrong","More cases to test"],"sub":[]}
+  ]},
+ {"id":"d-dns","area":"Release 1 · Store setup",
+  "question":"Who hosts the web addresses for the store hubs?",
+  "why":"You chose a real web address per hub (e.g. store-123.yourdomain.ph). The hub renews its own certificate by proving it controls that name, so the DNS host needs a good API. I recommend A. You'll also need to tell me the domain to use.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Cloudflare","summary":"Free DNS hosting with a fast, well-supported API.","pros":["Free","Fastest certificate renewals","Widely used for this"],"cons":["Another account to manage"],"sub":[]},
+   {"id":"b","name":"AWS Route 53","summary":"Amazon's DNS service.","pros":["Good if you'll run other things on AWS"],"cons":["Small monthly cost","More setup for permissions"],"sub":[]},
+   {"id":"c","name":"Google Cloud DNS","summary":"Google's DNS service.","pros":["Good if you'll use Google Cloud"],"cons":["Small monthly cost","Less common for this setup"],"sub":[]}
+  ]}
+]

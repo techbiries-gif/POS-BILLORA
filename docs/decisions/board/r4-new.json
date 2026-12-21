@@ -1,0 +1,11 @@
+[
+ {"id":"d-till-devices","area":"Release 1 · Store setup","urgent":true,
+  "question":"Which devices should be able to act as a till?",
+  "why":"You picked a small print helper on each till for printing when the hub is down, and asked whether that works on mobile. It works on PCs and can be packaged as a small Android app, but not on iPhone or iPad: Apple doesn't let a background program like that run. So the answer depends on which devices you want as tills. If phones and iPads matter, I recommend A.",
+  "recommended":"a",
+  "options":[
+   {"id":"a","name":"Any device, including iPhone and iPad","summary":"Switch hub-down printing to printers with built-in web printing (Epson ePOS / Star WebPRNT), which every browser can reach. No helper app anywhere.","pros":["Works on every device","Nothing to install on tills"],"cons":["Limits which printer models you sell","Replaces your round 3 pick for printing"],"sub":[]},
+   {"id":"b","name":"PCs and Android tablets","summary":"Keep your print helper: a small program on PCs and a small app on Android. No iPads or iPhones as tills.","pros":["Works with any network printer","Keeps your round 3 pick"],"cons":["Rules out iPads","An Android app to build and keep updated"],"sub":[]},
+   {"id":"c","name":"PCs and Android full tills, iPads as order-takers","summary":"Helper on PCs and Android. iPads can sell, but while the hub is down their receipts wait and print when it's back.","pros":["iPads still usable for taking orders"],"cons":["An iPad sale during an outage has no printed invoice until later","Two printing paths to test"],"sub":[]}
+  ]}
+]

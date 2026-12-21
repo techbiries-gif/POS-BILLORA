@@ -1,0 +1,116 @@
+[
+  {
+    "seq": 1,
+    "hash": "40674edd02cec5c55c6e28c2d6b9ba85ce9ddc411173b5d1677987c0b4801385",
+    "type": "sale.completed",
+    "tillId": "00000000-0000-4000-8000-0000000000d1",
+    "actorId": "00000000-0000-4000-8000-000000000a04",
+    "eventId": "00000000-0000-4000-8000-00000000e001",
+    "payload": {
+      "invoice": {
+        "id": "inv-0001",
+        "lines": [
+          {
+            "qty": 2,
+            "name": "Chicken Adobo",
+            "gross": 50000,
+            "pluId": "plu-adobo",
+            "lineId": "L0",
+            "pluCode": "ADOBO",
+            "taxClass": "vatable",
+            "unitPrice": 25000,
+            "scPwdEligible": true
+          },
+          {
+            "qty": 2,
+            "name": "Steamed Rice",
+            "gross": 10000,
+            "pluId": "plu-rice",
+            "lineId": "L1",
+            "pluCode": "RICE",
+            "taxClass": "vatable",
+            "unitPrice": 5000,
+            "scPwdEligible": true
+          }
+        ],
+        "change": 4001,
+        "diners": 1,
+        "tillId": "till-1",
+        "totals": {
+          "totalDue": 65999,
+          "vatAmount": 6429,
+          "grossSales": 60000,
+          "scDiscount": 0,
+          "pwdDiscount": 0,
+          "vatableSales": 53571,
+          "serviceCharge": 5357,
+          "vatExemptSales": 0,
+          "zeroRatedSales": 0,
+          "scPwdVatRemoved": 0,
+          "serviceChargeVat": 642
+        },
+        "storeId": "store-1",
+        "issuedAt": "2026-12-05T12:00:00.000+08:00",
+        "payments": [
+          {
+            "kind": "cash",
+            "amount": 70000,
+            "tenderTypeId": "tender-cash"
+          }
+        ],
+        "serialNo": 1,
+        "training": false,
+        "cashierId": "user-1001",
+        "businessId": "biz-1",
+        "documentNo": "0000000001",
+        "businessDate": "2026-12-05",
+        "salesCategoryId": "cat-dine-in",
+        "salesCategoryName": "DINE IN"
+      }
+    },
+    "storeId": "00000000-0000-4000-8000-0000000000a1",
+    "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "training": false,
+    "businessId": "00000000-0000-4000-8000-0000000000b1",
+    "occurredAt": "2026-12-05T12:00:00.000+08:00",
+    "businessDate": "2026-12-05",
+    "schemaVersion": 1
+  },
+  {
+    "seq": 2,
+    "hash": "44cfc33365e68c81bb9b14ada52d2dcc3d47693d109cce17bd189d68084c5b3f",
+    "type": "shift.opened",
+    "tillId": "00000000-0000-4000-8000-0000000000d1",
+    "actorId": "00000000-0000-4000-8000-000000000a04",
+    "eventId": "00000000-0000-4000-8000-00000000e002",
+    "payload": {
+      "shiftId": "shift-1",
+      "openingFloat": 10000
+    },
+    "storeId": "00000000-0000-4000-8000-0000000000a1",
+    "prevHash": "40674edd02cec5c55c6e28c2d6b9ba85ce9ddc411173b5d1677987c0b4801385",
+    "training": false,
+    "businessId": "00000000-0000-4000-8000-0000000000b1",
+    "occurredAt": "2026-12-05T12:01:00.000+08:00",
+    "businessDate": "2026-12-05",
+    "schemaVersion": 1
+  },
+  {
+    "seq": 3,
+    "hash": "83fe5b08fcf56fedb3af6e291624720e9fea4c2c38a36c762ec7c3f2ec973995",
+    "type": "drawer.opened",
+    "tillId": "00000000-0000-4000-8000-0000000000d1",
+    "actorId": "00000000-0000-4000-8000-000000000a04",
+    "eventId": "00000000-0000-4000-8000-00000000e003",
+    "payload": {
+      "reason": "no-sale"
+    },
+    "storeId": "00000000-0000-4000-8000-0000000000a1",
+    "prevHash": "44cfc33365e68c81bb9b14ada52d2dcc3d47693d109cce17bd189d68084c5b3f",
+    "training": false,
+    "businessId": "00000000-0000-4000-8000-0000000000b1",
+    "occurredAt": "2026-12-05T12:02:00.000+08:00",
+    "businessDate": "2026-12-05",
+    "schemaVersion": 1
+  }
+]

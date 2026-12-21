@@ -1,0 +1,169 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`adjustmentSlipDoc > snapshots the 1-of-2 ADOBO refund at 48 and 42 1`] = `
+"               Sample Kainan Inc.
+            1 Ayala Ave, Makati City
+         VAT REG TIN 000-123-456-00001
+                  MIN MIN-0001
+                  S/N SN-0001
+                PTU No. PTU-0001
+      REFUND SLIP
+Refund Slip No. 0000000001
+Ref SI No. 0000000001
+2026-12-07 13:05
+Reason: Damaged
+Supervisor: Ben Santos
+Cashier: Ana Cruz
+------------------------------------------------
+1 x Chicken Adobo                         240.00
+------------------------------------------------
+Gross                                     240.00
+TOTAL REFUNDED                            240.00
+Cash                                      240.00
+------------------------------------------------
+VATable Sales                             214.29
+VAT-Exempt Sales                            0.00
+Zero-Rated Sales                            0.00
+VAT Amount (12%)                           25.71
+------------------------------------------------
+Customer: ________________________
+Supervisor: ______________________
+------------------------------------------------
+pos-base Software Inc.
+10 Software St, Makati City
+TIN 000-987-654
+Accred. No. ACC-0001
+Issued 2026-12-01
+Valid until N/A
+                   Thank you!
+
+
+"
+`;
+
+exports[`adjustmentSlipDoc > snapshots the 1-of-2 ADOBO refund at 48 and 42 2`] = `
+"            Sample Kainan Inc.
+         1 Ayala Ave, Makati City
+      VAT REG TIN 000-123-456-00001
+               MIN MIN-0001
+               S/N SN-0001
+             PTU No. PTU-0001
+     REFUND SLIP
+Refund Slip No. 0000000001
+Ref SI No. 0000000001
+2026-12-07 13:05
+Reason: Damaged
+Supervisor: Ben Santos
+Cashier: Ana Cruz
+------------------------------------------
+1 x Chicken Adobo                   240.00
+------------------------------------------
+Gross                               240.00
+TOTAL REFUNDED                      240.00
+Cash                                240.00
+------------------------------------------
+VATable Sales                       214.29
+VAT-Exempt Sales                      0.00
+Zero-Rated Sales                      0.00
+VAT Amount (12%)                     25.71
+------------------------------------------
+Customer: ________________________
+Supervisor: ______________________
+------------------------------------------
+pos-base Software Inc.
+10 Software St, Makati City
+TIN 000-987-654
+Accred. No. ACC-0001
+Issued 2026-12-01
+Valid until N/A
+                Thank you!
+
+
+"
+`;
+
+exports[`adjustmentSlipDoc > snapshots the void of the note invoice at 48 and 42 1`] = `
+"               Sample Kainan Inc.
+            1 Ayala Ave, Makati City
+         VAT REG TIN 000-123-456-00001
+                  MIN MIN-0001
+                  S/N SN-0001
+                PTU No. PTU-0001
+       VOID SLIP
+Void Slip No. 0000000001
+Ref SI No. 0000000001
+2026-12-07 13:05
+Reason: Customer changed order
+Supervisor: Ben Santos
+Cashier: Ana Cruz
+------------------------------------------------
+1 x Open Item                           1,000.00
+------------------------------------------------
+Gross                                   1,000.00
+Less VAT (SC/PWD)                        -107.15
+Less SC Disc 20%                         -178.57
+TOTAL VOIDED                              714.28
+Cash                                      714.28
+------------------------------------------------
+VATable Sales                               0.00
+VAT-Exempt Sales                          892.85
+Zero-Rated Sales                            0.00
+VAT Amount (12%)                            0.00
+------------------------------------------------
+Customer: ________________________
+Supervisor: ______________________
+------------------------------------------------
+pos-base Software Inc.
+10 Software St, Makati City
+TIN 000-987-654
+Accred. No. ACC-0001
+Issued 2026-12-01
+Valid until N/A
+                   Thank you!
+
+
+"
+`;
+
+exports[`adjustmentSlipDoc > snapshots the void of the note invoice at 48 and 42 2`] = `
+"            Sample Kainan Inc.
+         1 Ayala Ave, Makati City
+      VAT REG TIN 000-123-456-00001
+               MIN MIN-0001
+               S/N SN-0001
+             PTU No. PTU-0001
+      VOID SLIP
+Void Slip No. 0000000001
+Ref SI No. 0000000001
+2026-12-07 13:05
+Reason: Customer changed order
+Supervisor: Ben Santos
+Cashier: Ana Cruz
+------------------------------------------
+1 x Open Item                     1,000.00
+------------------------------------------
+Gross                             1,000.00
+Less VAT (SC/PWD)                  -107.15
+Less SC Disc 20%                   -178.57
+TOTAL VOIDED                        714.28
+Cash                                714.28
+------------------------------------------
+VATable Sales                         0.00
+VAT-Exempt Sales                    892.85
+Zero-Rated Sales                      0.00
+VAT Amount (12%)                      0.00
+------------------------------------------
+Customer: ________________________
+Supervisor: ______________________
+------------------------------------------
+pos-base Software Inc.
+10 Software St, Makati City
+TIN 000-987-654
+Accred. No. ACC-0001
+Issued 2026-12-01
+Valid until N/A
+                Thank you!
+
+
+"
+`;

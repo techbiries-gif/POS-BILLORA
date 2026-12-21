@@ -1,0 +1,186 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`readingReportDoc > snapshots the scan-13 Z at 48 and 42 and an X reading 1`] = `
+"               Sample Kainan Inc.
+            1 Ayala Ave, Makati City
+         VAT REG TIN 000-123-456-00001
+                  MIN MIN-0001
+                  S/N SN-0001
+                PTU No. PTU-0001
+       Z READING
+Till Till 1 (MIN MIN-0001)
+Business date 2026-12-05
+From 2026-12-05 09:00
+To 2026-12-05 23:59
+Z Counter 5
+Reset Counter 1
+------------------------------------------------
+Gross Sales                           207,938.00
+Less VAT (SC/PWD)                           0.00
+SC Discount                                 0.00
+PWD Discount                                0.00
+Voids                                       0.00
+Refunds                                     0.00
+Service Charge                              0.00
+VAT on Service Charge                       0.00
+Net Sales                             207,938.00
+------------------------------------------------
+VATable Sales                               0.00
+VAT Amount                                  0.00
+VAT-Exempt Sales                            0.00
+Zero-Rated Sales                            0.00
+------------------------------------------------
+TENDERS
+Cash (3)                                  720.00
+------------------------------------------------
+SALES CATEGORIES
+TAKE OUT (3)                          207,938.00
+------------------------------------------------
+COUNTS
+Invoices                                       3
+Voided invoices                                0
+Line voids                                     0
+Refunds                                        0
+Reprints                                       0
+Drawer opens                                   0
+Diners                                         3
+SC transactions                                0
+PWD transactions                               0
+Training transactions                          0
+------------------------------------------------
+Beg. SI No.                           0000000001
+End SI No.                            0000000003
+Beg. Void Slip No.                             -
+End Void Slip No.                              -
+Beg. Refund Slip No.                           -
+End Refund Slip No.                            -
+------------------------------------------------
+Old Grand Total                   292,991,896.60
+New Grand Total                   293,199,834.60
+------------------------------------------------
+
+
+"
+`;
+
+exports[`readingReportDoc > snapshots the scan-13 Z at 48 and 42 and an X reading 2`] = `
+"            Sample Kainan Inc.
+         1 Ayala Ave, Makati City
+      VAT REG TIN 000-123-456-00001
+               MIN MIN-0001
+               S/N SN-0001
+             PTU No. PTU-0001
+      Z READING
+Till Till 1 (MIN MIN-0001)
+Business date 2026-12-05
+From 2026-12-05 09:00
+To 2026-12-05 23:59
+Z Counter 5
+Reset Counter 1
+------------------------------------------
+Gross Sales                     207,938.00
+Less VAT (SC/PWD)                     0.00
+SC Discount                           0.00
+PWD Discount                          0.00
+Voids                                 0.00
+Refunds                               0.00
+Service Charge                        0.00
+VAT on Service Charge                 0.00
+Net Sales                       207,938.00
+------------------------------------------
+VATable Sales                         0.00
+VAT Amount                            0.00
+VAT-Exempt Sales                      0.00
+Zero-Rated Sales                      0.00
+------------------------------------------
+TENDERS
+Cash (3)                            720.00
+------------------------------------------
+SALES CATEGORIES
+TAKE OUT (3)                    207,938.00
+------------------------------------------
+COUNTS
+Invoices                                 3
+Voided invoices                          0
+Line voids                               0
+Refunds                                  0
+Reprints                                 0
+Drawer opens                             0
+Diners                                   3
+SC transactions                          0
+PWD transactions                         0
+Training transactions                    0
+------------------------------------------
+Beg. SI No.                     0000000001
+End SI No.                      0000000003
+Beg. Void Slip No.                       -
+End Void Slip No.                        -
+Beg. Refund Slip No.                     -
+End Refund Slip No.                      -
+------------------------------------------
+Old Grand Total             292,991,896.60
+New Grand Total             293,199,834.60
+------------------------------------------
+
+
+"
+`;
+
+exports[`readingReportDoc > snapshots the scan-13 Z at 48 and 42 and an X reading 3`] = `
+"               Sample Kainan Inc.
+            1 Ayala Ave, Makati City
+         VAT REG TIN 000-123-456-00001
+                  MIN MIN-0001
+                  S/N SN-0001
+                PTU No. PTU-0001
+       X READING
+Till Till 1 (MIN MIN-0001)
+Business date 2026-12-05
+From 2026-12-05 09:00
+To 2026-12-05 23:59
+X Reading No. 2
+------------------------------------------------
+Gross Sales                           207,938.00
+Less VAT (SC/PWD)                           0.00
+SC Discount                                 0.00
+PWD Discount                                0.00
+Voids                                       0.00
+Refunds                                     0.00
+Service Charge                              0.00
+VAT on Service Charge                       0.00
+Net Sales                             207,938.00
+------------------------------------------------
+VATable Sales                               0.00
+VAT Amount                                  0.00
+VAT-Exempt Sales                            0.00
+Zero-Rated Sales                            0.00
+------------------------------------------------
+TENDERS
+Cash (3)                                  720.00
+------------------------------------------------
+SALES CATEGORIES
+TAKE OUT (3)                          207,938.00
+------------------------------------------------
+COUNTS
+Invoices                                       3
+Voided invoices                                0
+Line voids                                     0
+Refunds                                        0
+Reprints                                       0
+Drawer opens                                   0
+Diners                                         3
+SC transactions                                0
+PWD transactions                               0
+Training transactions                          0
+------------------------------------------------
+Beg. SI No.                           0000000001
+End SI No.                            0000000003
+Beg. Void Slip No.                             -
+End Void Slip No.                              -
+Beg. Refund Slip No.                           -
+End Refund Slip No.                            -
+------------------------------------------------
+
+
+"
+`;

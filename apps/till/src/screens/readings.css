@@ -1,0 +1,114 @@
+.readings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-5);
+  padding: var(--dl-space-5);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.readings__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dl-space-3);
+}
+.readings__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--dl-space-4);
+  align-items: start;
+}
+.readings__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-3);
+  padding: var(--dl-space-5);
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+}
+.readings__card h2 {
+  margin: 0;
+  font-family: var(--dl-font-display);
+  font-size: var(--dl-text-xl);
+}
+.readings__scope {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.readings__scope label {
+  display: flex;
+  align-items: center;
+  gap: var(--dl-space-2);
+  min-height: 48px;
+}
+.readings__scope input {
+  width: 24px;
+  height: 24px;
+}
+.readings :focus-visible {
+  outline: 2px solid var(--dl-focus);
+  outline-offset: 2px;
+}
+.readings__note {
+  margin: 0;
+  color: var(--dl-muted);
+}
+.readings__error {
+  margin: 0;
+  color: var(--dl-danger);
+  font-weight: 600;
+}
+.readings__result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--dl-space-5);
+}
+@media (max-width: 900px) {
+  .readings__result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.readings__rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.readings__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--dl-space-3);
+  padding: var(--dl-space-2) 0;
+  border-bottom: 1px solid var(--dl-border);
+}
+.readings__row dt {
+  color: var(--dl-muted);
+}
+.readings__row dd {
+  margin: 0;
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.readings__row--total dt,
+.readings__row--total dd {
+  color: var(--dl-text);
+  font-weight: 700;
+}
+.readings__h3 {
+  margin: var(--dl-space-3) 0 0;
+  font-size: var(--dl-text-sm);
+  font-weight: 600;
+  color: var(--dl-muted);
+}
+.readings__confirm {
+  display: flex;
+  gap: var(--dl-space-3);
+  justify-content: flex-end;
+  margin-top: var(--dl-space-4);
+}

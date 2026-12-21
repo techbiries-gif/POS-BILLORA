@@ -1,0 +1,39 @@
+/* Daylight tokens — shared names across pos-base apps. */
+:root {
+  --dl-bg: #fbfaf7;
+  --dl-surface: #ffffff;
+  --dl-surface-2: #f3f1ec;
+  --dl-text: #1d2320;
+  --dl-muted: #55605a;
+  --dl-border: #e2ded6;
+  --dl-accent: #11705a;
+  --dl-accent-contrast: #ffffff;
+  --dl-danger: #b3261e;
+  --dl-warning: #8a5a00;
+  --dl-warning-bg: #fff4dc;
+  --dl-focus: #11705a;
+  --dl-radius: 6px;
+  --dl-font-sans: 'Public Sans', system-ui, sans-serif;
+  --dl-font-display: 'Bricolage Grotesque', var(--dl-font-sans);
+  --dl-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Extras */
+  --dl-accent-hover: #0d5a48;
+  --dl-accent-soft: #e4f1ed;
+  --dl-danger-soft: #fbe9e7;
+  --dl-success: #11705a;
+  --dl-scrim: rgba(29, 35, 32, 0.45);
+
+  --dl-space-1: 4px;
+  --dl-space-2: 8px;
+  --dl-space-3: 12px;
+  --dl-space-4: 16px;
+  --dl-space-5: 24px;
+  --dl-space-6: 32px;
+
+  --dl-text-sm: 0.875rem;
+  --dl-text-md: 1rem;
+  --dl-text-lg: 1.25rem;
+  --dl-text-xl: 1.75rem;
+  --dl-text-2xl: 2.5rem;
+}

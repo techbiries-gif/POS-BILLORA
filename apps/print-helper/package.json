@@ -1,0 +1,30 @@
+{
+  "name": "@pos-base/print-helper",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./contract": "./contract/index.ts",
+    "./contract/cases/*": "./contract/cases/*",
+    "./test-support": "./test-support/start-helper.ts"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run test",
+    "typecheck": "tsc --noEmit",
+    "build:sea": "tsx build/build-sea.ts",
+    "conformance": "vitest run --config conformance/vitest.config.ts"
+  },
+  "dependencies": {
+    "zod": "^3",
+    "@pos-base/escpos-transport": "workspace:*"
+  },
+  "devDependencies": {
+    "@pos-base/core": "workspace:*",
+    "@types/node": "^22",
+    "esbuild": "^0.24",
+    "postject": "1.0.0-alpha.6",
+    "tsx": "^4",
+    "vitest": "^2"
+  }
+}

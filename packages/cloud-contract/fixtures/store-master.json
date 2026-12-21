@@ -1,0 +1,184 @@
+{
+  "plus": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000f1",
+      "code": "ADOBO",
+      "name": "Chicken Adobo",
+      "active": true,
+      "prices": [
+        25000,
+        24000,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "nameAlt": null,
+      "taxClass": "vatable",
+      "openPrice": false,
+      "departmentId": "00000000-0000-4000-8000-0000000000e1",
+      "scPwdEligible": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000f2",
+      "code": "RICE",
+      "name": "Steamed Rice",
+      "active": true,
+      "prices": [
+        5000,
+        5000,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "nameAlt": null,
+      "taxClass": "vatable",
+      "openPrice": false,
+      "departmentId": null,
+      "scPwdEligible": true
+    }
+  ],
+  "store": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Makati",
+    "address": "1 Ayala Ave, Makati City",
+    "branchCode": "00001",
+    "businessDayCutoff": "05:00",
+    "receiptFooterLines": []
+  },
+  "tills": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000d1",
+      "min": "MIN-0001",
+      "name": "Till 1",
+      "ptuNo": "PTU-0001",
+      "active": true,
+      "status": "active",
+      "storeId": "00000000-0000-4000-8000-0000000000a1",
+      "ptuIssuedOn": null,
+      "machineSerialNo": "SN-0001",
+      "receiptPrinterId": "00000000-0000-4000-8000-0000000000c1",
+      "invoiceSerialWidth": 10
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000d2",
+      "min": "MIN-0002",
+      "name": "Till 2",
+      "ptuNo": "PTU-0002",
+      "active": true,
+      "status": "active",
+      "storeId": "00000000-0000-4000-8000-0000000000a1",
+      "ptuIssuedOn": null,
+      "machineSerialNo": "SN-0002",
+      "receiptPrinterId": null,
+      "invoiceSerialWidth": 10
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000a04",
+      "name": "Juan Cashier",
+      "role": "cashier",
+      "active": true,
+      "pinHash": "pbkdf2-sha256$210000$AAECAwQFBgcICQoLDA0ODw$Et4Dgi7lh45EE_EDjfV56XXKi-9-BTVUvkhGMlvwPCk",
+      "employeeNo": "E1001"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000a05",
+      "name": "Maria Manager",
+      "role": "manager",
+      "active": true,
+      "pinHash": "pbkdf2-sha256$210000$AAECAwQFBgcICQoLDA0ODw$Et4Dgi7lh45EE_EDjfV56XXKi-9-BTVUvkhGMlvwPCk",
+      "employeeNo": "E1002"
+    }
+  ],
+  "version": 13,
+  "business": {
+    "id": "00000000-0000-4000-8000-0000000000b1",
+    "tin": "000123456",
+    "tradeName": null,
+    "vatRegistered": true,
+    "registeredName": "Sample Kainan Inc.",
+    "registeredAddress": "1 Ayala Ave, Makati City",
+    "headOfficeBranchCode": "00000"
+  },
+  "issuedAt": "2026-12-05T08:00:00.000+08:00",
+  "printers": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000c1",
+      "host": "192.168.1.50",
+      "name": "Receipt printer",
+      "port": 9100,
+      "width": 48
+    }
+  ],
+  "supplier": {
+    "tin": "000987654",
+    "name": "pos-base Software Inc.",
+    "address": "10 Software St, Makati City",
+    "accreditationNo": "ACC-0001",
+    "accreditationIssuedOn": "2026-12-01",
+    "accreditationValidUntil": null
+  },
+  "departments": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000e1",
+      "code": "FOOD",
+      "name": "Food"
+    }
+  ],
+  "taxSettings": {
+    "rounding": "truncate",
+    "vatRateBp": 1200,
+    "scDiscountBp": 2000,
+    "pwdDiscountBp": 2000
+  },
+  "tenderTypes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000a02",
+      "code": "CASH",
+      "kind": "cash",
+      "name": "Cash",
+      "active": true,
+      "opensDrawer": false,
+      "allowsChange": false,
+      "requiresReference": false
+    }
+  ],
+  "tillPairing": [
+    {
+      "tillId": "00000000-0000-4000-8000-0000000000d1",
+      "codeHash": "dfbc12397e946d85a0047dd92ac834243bed04ef451734a6413bbed209110ecb",
+      "expiresAt": "2026-12-06T08:00:00.000+08:00"
+    }
+  ],
+  "voidReasons": [
+    {
+      "id": "00000000-0000-4000-8000-000000000a03",
+      "code": "ERR",
+      "kind": "line-void",
+      "label": "Error",
+      "active": true
+    }
+  ],
+  "salesCategories": [
+    {
+      "id": "00000000-0000-4000-8000-000000000a01",
+      "name": "Dine-in",
+      "active": true,
+      "sortOrder": 0,
+      "priceLevel": 1,
+      "serviceChargeBp": 0,
+      "taxClassOverride": null
+    }
+  ]
+}

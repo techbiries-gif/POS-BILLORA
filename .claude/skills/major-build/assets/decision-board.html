@@ -1,0 +1,365 @@
+<title>__BOARD_TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Onest:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: a single reading column of decision cards grouped by area; each card holds three option tiles side by side (stacked on phones), picked option reveals its sub-decisions underneath. */
+:root {
+  --bg: #f1f4f3; --surface: #ffffff; --sunk: #e7ecea; --ink: #16201c; --muted: #58665f;
+  --line: #d3dbd7; --accent: #11705a; --accent-ink: #ffffff; --accent-soft: #dbeee7;
+  --rec: #9a5800; --rec-soft: #fbeacf; --warn: #b3261e;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1412; --surface: #161e1b; --sunk: #111816; --ink: #e5ece9; --muted: #93a19b;
+  --line: #29332f; --accent: #4cc7a2; --accent-ink: #062019; --accent-soft: #16372d;
+  --rec: #f0b45c; --rec-soft: #372811; --warn: #ff8a80; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #161e1b; --sunk: #111816; --ink: #e5ece9; --muted: #93a19b;
+  --line: #29332f; --accent: #4cc7a2; --accent-ink: #062019; --accent-soft: #16372d;
+  --rec: #f0b45c; --rec-soft: #372811; --warn: #ff8a80; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); padding-inline: 16px; padding-block: 0 64px }
+.wrap { max-width: 1180px; margin: 0 auto }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15 }
+.label { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+
+/* Header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: -16px; padding: 12px 16px }
+.top-in { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center }
+.top h1 { font-size: 20px; font-weight: 700; flex: 1 1 260px; min-width: 0 }
+.meter { display: flex; align-items: center; gap: 10px; flex: 0 1 260px }
+.meter-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden }
+.meter-bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s }
+.meter b { font: 500 12px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+.save { font: 500 11px var(--mono); color: var(--muted); white-space: nowrap }
+.save.local { color: var(--rec) }
+.btn { font: 600 13px var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer }
+.btn:hover { border-color: var(--accent) }
+.btn:focus-visible, .opt:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+.intro { display: grid; gap: 6px; padding-block: 28px 8px; max-width: 70ch }
+.intro p { margin: 0; color: var(--muted) }
+.areas { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 12px 4px }
+.areas a { font: 500 12px var(--mono); color: var(--muted); text-decoration: none; padding: 5px 9px; border: 1px solid var(--line); border-radius: 99px }
+.areas a:hover { color: var(--accent); border-color: var(--accent) }
+
+/* Areas & decisions */
+.area { padding-top: 36px; display: grid; gap: 18px; scroll-margin-top: 80px }
+.area > h2 { font-size: 15px; font-family: var(--mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px }
+.dec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; min-width: 0 }
+.dec.is-done { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) }
+.dec-head { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap }
+.dec-head h3 { font-size: 21px; font-weight: 700; flex: 1 1 300px; min-width: 0 }
+.chip { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 99px; white-space: nowrap }
+.chip.urgent { background: var(--rec-soft); color: var(--rec) }
+.chip.done { background: var(--accent-soft); color: var(--accent) }
+.chip.todo { background: var(--sunk); color: var(--muted) }
+.why { margin: 0; color: var(--muted); max-width: 80ch }
+
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px }
+.opt { text-align: left; font: inherit; color: inherit; background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--r); padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 10px; min-width: 0; position: relative }
+.opt:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)) }
+.opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) }
+.opt[disabled] { cursor: default }
+.dec.is-decided .opt[aria-checked="false"] { opacity: .45 }
+.opt-top { display: flex; gap: 10px; align-items: center }
+.letter { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 13px var(--mono); border: 1.5px solid var(--line); background: var(--surface) }
+.opt[aria-checked="true"] .letter { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.opt-name { font-weight: 600; font-size: 16px; flex: 1; min-width: 0 }
+.rec { font: 500 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--rec); background: var(--rec-soft); padding: 4px 7px; border-radius: 99px; white-space: nowrap }
+.opt-sum { margin: 0 }
+.pc { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13.5px }
+.pc li { display: grid; grid-template-columns: 14px 1fr; gap: 6px }
+.pc li::before { font: 600 13px var(--mono) }
+.pc .pro::before { content: "+"; color: var(--accent) }
+.pc .con::before { content: "\2212"; color: var(--warn) }
+
+/* Mockups */
+.mock { display: grid; gap: 6px; min-width: 0 }
+.mock-frame { position: relative; width: 100%; max-width: 100%; overflow: hidden; border-radius: 6px; border: 1px solid var(--line); background: var(--surface) }
+.mock-host { position: absolute; top: 0; left: 0; transform-origin: 0 0 }
+.mock-row { display: flex; justify-content: space-between; gap: 8px; align-items: center }
+.mock-cap { font-size: 12px; color: var(--muted); min-width: 0 }
+.linkbtn { font: 600 12px var(--body); color: var(--accent); background: none; border: 0; padding: 2px 0; cursor: pointer; white-space: nowrap }
+.dec.has-mocks .opts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) }
+
+/* Feedback & sub-decisions */
+.fb { display: grid; gap: 6px }
+.fb textarea, .gen textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px }
+.subs { display: grid; gap: 14px; border-left: 2px solid var(--accent); padding-left: 16px; margin-left: 4px }
+.subs > .label { color: var(--accent) }
+.subs .dec { background: var(--bg) }
+.subs .opt { background: var(--surface) }
+.subs .dec-head h3 { font-size: 18px }
+
+.gen { margin-top: 40px; display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px }
+.gen h2 { font-size: 19px }
+
+/* Full-size viewer */
+.viewer { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); display: grid; grid-template-rows: auto 1fr; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px) }
+.viewer-bar { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; flex-wrap: wrap }
+.viewer-bar h3 { font-size: 17px; flex: 1; min-width: 0 }
+.viewer-body { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface) }
+.copybox { width: 100%; min-height: 160px; font: 12px/1.5 var(--mono) }
+.stale { margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--rec); border-radius: 8px; color: var(--rec); font-weight: 600 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <h1 id="title"></h1>
+    <div class="meter" aria-live="polite"><div class="meter-bar"><i id="bar"></i></div><b id="count">0 / 0</b></div>
+    <span class="save" id="save">Connecting…</span>
+    <button class="btn" id="copy" type="button">Copy picks</button>
+  </div>
+</header>
+<div class="stale" id="stale" role="alert" hidden>A newer round has been published, so picks made in this tab won't save. Reload the page to see it.</div>
+
+<div class="wrap">
+  <section class="intro">
+    <span class="label" id="round"></span>
+    <p id="intro"></p>
+    <p>Pick one option per question. Write in the box under any question if you want something different, a mix, or have a concern. Picks save as you go.</p>
+    <nav class="areas" id="areas" aria-label="Areas"></nav>
+  </section>
+  <main id="list"></main>
+  <section class="gen">
+    <h2>Anything else?</h2>
+    <p class="why">Overall feedback, things missing from this board, or questions for Claude.</p>
+    <label class="label" for="fb-_general">Overall feedback</label>
+    <textarea id="fb-_general" data-id="_general" placeholder="Type here…"></textarea>
+  </section>
+  <div id="copyout" hidden><p class="why">Copy this text and paste it into the chat:</p><textarea class="copybox" id="copytext" readonly></textarea></div>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+  <div class="viewer-bar"><h3 id="viewer-title"></h3><button class="btn" id="viewer-pick" type="button">Pick this option</button><button class="btn" id="viewer-close" type="button">Close</button></div>
+  <div class="viewer-body" id="viewer-body"></div>
+</div>
+
+<script type="application/json" id="board-data">__BOARD_DATA__</script>
+<script>
+(() => {
+  const B = JSON.parse(document.getElementById("board-data").textContent);
+  const LS = "board:" + B.board.id;
+  const LETTERS = "ABCDEFGHIJ";
+  const picks = {};          // id -> {option, feedback, at}
+  const byId = {};           // decision id -> decision
+  const parentOf = {};       // decision id -> {decision, option}
+  let db = null, mode = "local", stale = false;
+
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  // ---------- local fallback ----------
+  function loadLocal() { try { Object.assign(picks, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {} }
+  function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(picks)); } catch (e) {} }
+
+  // ---------- writes: one at a time per document ----------
+  const chains = {};
+  function persist(id) {
+    const body = { option: picks[id]?.option || "", feedback: picks[id]?.feedback || "", at: new Date().toISOString() };
+    picks[id] = body; saveLocal();
+    if (!db) { setSave(); return; }
+    setSave("Saving…");
+    chains[id] = (chains[id] || Promise.resolve()).then(() => db.collection("picks").doc(id).set(body)).then(
+      () => setSave(), (e) => { if (e && e.code === "invalid_argument") { mode = "local"; db = null; } setSave(); });
+  }
+  function setSave(text) {
+    const s = document.getElementById("save");
+    s.classList.toggle("local", mode !== "db");
+    s.textContent = text || (mode === "db" ? "Saved to board" : "Saved in this browser only");
+  }
+
+  // ---------- mock rendering ----------
+  function sanitize(html) {
+    const t = document.createElement("template"); t.innerHTML = html;
+    t.content.querySelectorAll("script,iframe,object,embed,link[rel=import]").forEach(n => n.remove());
+    t.content.querySelectorAll("*").forEach(n => { for (const a of [...n.attributes]) {
+      if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); } });
+    return t.content;
+  }
+  function paintMock(host, mock) {
+    const root = host.attachShadow({ mode: "open" });
+    const st = document.createElement("style");
+    st.textContent = ":host{all:initial;display:block;width:" + mock.width + "px;height:" + mock.height + "px;overflow:hidden}" + (mock.css || "");
+    root.append(st, sanitize(mock.html));
+  }
+  const ro = new ResizeObserver(es => { for (const e of es) {
+    const host = e.target.firstChild, w = +host.dataset.w; host.style.transform = "scale(" + (e.contentRect.width / w) + ")"; } });
+  function mockThumb(d, o) {
+    const m = o.mock, box = el("div", "mock");
+    const frame = el("div", "mock-frame"); frame.style.aspectRatio = m.width + " / " + m.height;
+    const host = el("div", "mock-host"); host.dataset.w = m.width; host.style.width = m.width + "px"; host.style.height = m.height + "px";
+    host.setAttribute("aria-hidden", "true");
+    frame.append(host); paintMock(host, m); ro.observe(frame);
+    const row = el("div", "mock-row"); row.append(el("span", "mock-cap", m.caption || ""));
+    const full = el("button", "linkbtn", "View full size"); full.type = "button";
+    full.addEventListener("click", ev => { ev.stopPropagation(); openViewer(d, o); });
+    row.append(full); box.append(frame, row); return box;
+  }
+  let viewing = null;
+  function openViewer(d, o) {
+    viewing = { d, o };
+    document.getElementById("viewer-title").textContent = d.question + " — " + o.name;
+    const body = document.getElementById("viewer-body"); body.replaceChildren();
+    const host = el("div"); host.style.width = o.mock.width + "px"; host.style.height = o.mock.height + "px"; body.append(host); paintMock(host, o.mock);
+    document.getElementById("viewer-pick").hidden = d.status === "decided";
+    document.getElementById("viewer").hidden = false; document.getElementById("viewer-close").focus();
+  }
+  function closeViewer() { document.getElementById("viewer").hidden = true; viewing = null; }
+
+  // ---------- rendering ----------
+  function index(list, parent) { for (const d of list) { byId[d.id] = d; if (parent) parentOf[d.id] = parent;
+    if (d.status === "decided" && d.decided && !picks[d.id]) picks[d.id] = { option: d.decided, feedback: "" };
+    for (const o of d.options) index(o.sub || [], { decision: d, option: o }); } }
+
+  function card(d) {
+    const c = el("article", "dec"); c.id = "dec-" + d.id; c.dataset.id = d.id;
+    if (d.status === "decided") c.classList.add("is-decided");
+    if (d.options.some(o => o.mock)) c.classList.add("has-mocks");
+    const head = el("div", "dec-head"); head.append(el("h3", null, d.question));
+    const chip = el("span", "chip todo", "Open"); chip.dataset.role = "state"; head.append(chip);
+    if (d.urgent && d.status !== "decided") head.append(el("span", "chip urgent", "Urgent"));
+    c.append(head);
+    if (d.why) c.append(el("p", "why", d.why));
+    const opts = el("div", "opts"); opts.setAttribute("role", "radiogroup"); opts.setAttribute("aria-label", d.question);
+    const subsWrap = [];
+    d.options.forEach((o, i) => {
+      const b = el("button", "opt"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.opt = o.id;
+      if (d.status === "decided") b.disabled = true;
+      const top = el("div", "opt-top"); top.append(el("span", "letter", LETTERS[i]), el("span", "opt-name", o.name));
+      if (d.recommended === o.id) top.append(el("span", "rec", "Recommended"));
+      b.append(top);
+      if (o.mock) b.append(mockThumb(d, o));
+      if (o.summary) b.append(el("p", "opt-sum", o.summary));
+      if ((o.pros || []).length || (o.cons || []).length) {
+        const ul = el("ul", "pc");
+        (o.pros || []).forEach(t => ul.append(el("li", "pro", t)));
+        (o.cons || []).forEach(t => ul.append(el("li", "con", t)));
+        b.append(ul);
+      }
+      b.addEventListener("click", () => choose(d.id, o.id));
+      opts.append(b);
+      if ((o.sub || []).length) {
+        const s = el("div", "subs"); s.dataset.for = o.id; s.hidden = true;
+        s.append(el("span", "label", "Because you picked " + LETTERS[i] + ": " + o.name));
+        o.sub.forEach(sd => s.append(card(sd)));
+        subsWrap.push(s);
+      }
+    });
+    c.append(opts);
+    const fb = el("div", "fb");
+    const lab = el("label", "label", "Feedback on this question"); lab.htmlFor = "fb-" + d.id;
+    const ta = el("textarea"); ta.id = "fb-" + d.id; ta.dataset.id = d.id; ta.placeholder = "Something different, a mix of options, or a concern…";
+    fb.append(lab, ta); c.append(fb, ...subsWrap);
+    return c;
+  }
+
+  function choose(id, opt) {
+    const d = byId[id]; if (!d || d.status === "decided" || stale) return;
+    const cur = picks[id] || {};
+    picks[id] = { ...cur, option: cur.option === opt ? "" : opt };
+    persist(id); sync();
+  }
+
+  function visible(d) { // a sub-decision counts only when its parent option is picked
+    const p = parentOf[d.id]; if (!p) return true;
+    return picks[p.decision.id]?.option === p.option.id && visible(p.decision);
+  }
+
+  function sync() {
+    let total = 0, done = 0;
+    for (const id in byId) {
+      const d = byId[id], c = document.getElementById("dec-" + id); if (!c) continue;
+      const pick = picks[id]?.option || "";
+      c.querySelectorAll(":scope > .opts > .opt").forEach(b => b.setAttribute("aria-checked", String(b.dataset.opt === pick)));
+      c.querySelectorAll(":scope > .subs").forEach(s => s.hidden = s.dataset.for !== pick);
+      const chip = c.querySelector(":scope > .dec-head > [data-role=state]");
+      const isDone = !!pick; c.classList.toggle("is-done", isDone);
+      chip.className = "chip " + (d.status === "decided" ? "done" : isDone ? "done" : "todo");
+      chip.textContent = d.status === "decided" ? "Decided" : isDone ? "Picked " + LETTERS[d.options.findIndex(o => o.id === pick)] : "Open";
+      if (visible(d)) { total++; if (isDone) done++; }
+    }
+    document.querySelectorAll("textarea[data-id]").forEach(t => {
+      const v = picks[t.dataset.id]?.feedback || "";
+      if (document.activeElement !== t && t.value !== v) t.value = v;
+    });
+    document.getElementById("count").textContent = done + " / " + total + " decided";
+    document.getElementById("bar").style.width = (total ? 100 * done / total : 0) + "%";
+  }
+
+  // feedback typing: save after a pause and on blur
+  const timers = {};
+  document.addEventListener("input", e => { const t = e.target; if (!t.matches("textarea[data-id]")) return;
+    const id = t.dataset.id; picks[id] = { ...(picks[id] || {}), feedback: t.value }; saveLocal();
+    clearTimeout(timers[id]); timers[id] = setTimeout(() => { timers[id] = null; picks[id].feedback = t.value; persist(id); }, 900); });
+  document.addEventListener("focusout", e => { const t = e.target; if (!t.matches("textarea[data-id]")) return;
+    const id = t.dataset.id; if (timers[id]) { clearTimeout(timers[id]); timers[id] = null; picks[id] = { ...(picks[id] || {}), feedback: t.value }; persist(id); } });
+  // Typing then closing the tab within the pause would lose the last words: save on hide.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "hidden") return;
+    for (const id in timers) if (timers[id]) { clearTimeout(timers[id]); timers[id] = null; persist(id); } });
+
+  // copy picks as text
+  function summary() {
+    const lines = [B.board.title + " — round " + (B.board.round || 1)];
+    for (const id in byId) { const d = byId[id]; if (!visible(d)) continue;
+      const p = picks[id] || {}; const i = d.options.findIndex(o => o.id === p.option);
+      lines.push("- " + d.question + ": " + (i >= 0 ? LETTERS[i] + " " + d.options[i].name : "(not picked)") + (p.feedback ? " | feedback: " + p.feedback : "")); }
+    if (picks._general?.feedback) lines.push("Overall: " + picks._general.feedback);
+    return lines.join("\n");
+  }
+  document.getElementById("copy").addEventListener("click", () => {
+    const text = summary(), btn = document.getElementById("copy");
+    const fallback = () => { const box = document.getElementById("copyout"), ta = document.getElementById("copytext");
+      box.hidden = false; ta.value = text; ta.focus(); ta.select(); box.scrollIntoView({ block: "center" }); };
+    try { navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy picks", 1500); }, fallback); }
+    catch (e) { fallback(); }
+  });
+
+  document.getElementById("viewer-close").addEventListener("click", closeViewer);
+  document.getElementById("viewer-pick").addEventListener("click", () => { if (viewing) { const { d, o } = viewing; if ((picks[d.id]?.option) !== o.id) choose(d.id, o.id); closeViewer(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("viewer").hidden) closeViewer(); });
+
+  // ---------- boot ----------
+  document.getElementById("title").textContent = B.board.title;
+  document.getElementById("round").textContent = (B.board.project ? B.board.project + " · " : "") + "Round " + (B.board.round || 1);
+  document.getElementById("intro").textContent = B.board.intro || "";
+  loadLocal(); index(B.decisions, null);
+  const areas = [];
+  for (const d of B.decisions) { const a = d.area || "Decisions"; let g = areas.find(x => x.name === a); if (!g) areas.push(g = { name: a, items: [] }); g.items.push(d); }
+  areas.sort((x, y) => (y.items.some(d => d.urgent && d.status !== "decided") ? 1 : 0) - (x.items.some(d => d.urgent && d.status !== "decided") ? 1 : 0));
+  const list = document.getElementById("list"), nav = document.getElementById("areas");
+  areas.forEach((g, i) => { const s = el("section", "area"); s.id = "area-" + i; s.append(el("h2", null, g.name)); g.items.forEach(d => s.append(card(d))); list.append(s);
+    const a = el("a", null, g.name + " · " + g.items.length); a.href = "#area-" + i; nav.append(a); });
+  sync(); setSave();
+
+  (async () => {
+    try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+    if (!db) { mode = "local"; setSave(); return; }
+    mode = "db"; setSave("Loading picks…");
+    const slow = setTimeout(() => setSave("Can't reach the board yet"), 10000);
+    // Claude writes board/current {round} after each publish; an older tab shows a warning and stops picking.
+    db.collection("board").onSnapshot(snap => {
+      for (const doc of snap.docs) { const r = Number((doc.data() || {}).round);
+        if (doc.id === "current" && r > (B.board.round || 1)) { stale = true; document.getElementById("stale").hidden = false;
+          document.querySelectorAll(".opt").forEach(b => b.disabled = true); } }
+    }, () => {});
+    db.collection("picks").onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(slow);
+      for (const doc of snap.docs) { const v = doc.data() || {};
+        const local = picks[doc.id] || {}, ta = document.getElementById("fb-" + doc.id);
+        // Never let a snapshot replace feedback that is still being typed or waiting to save.
+        const editing = timers[doc.id] || (ta && document.activeElement === ta);
+        picks[doc.id] = { option: typeof v.option === "string" ? v.option : "",
+          feedback: editing ? (local.feedback || "") : (typeof v.feedback === "string" ? v.feedback : ""), at: v.at }; }
+      saveLocal(); sync(); if (!snap.metadata.fromCache) setSave();
+    }, () => { clearTimeout(slow); db = null; mode = "local"; setSave(); });
+  })();
+})();
+</script>

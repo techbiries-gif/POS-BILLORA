@@ -1,0 +1,49 @@
+.pairing {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--dl-space-5);
+}
+.pairing__card {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-3);
+  padding: var(--dl-space-6);
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+}
+.pairing__title {
+  margin: 0;
+  font-family: var(--dl-font-display);
+  font-size: var(--dl-text-xl);
+}
+.pairing__help {
+  margin: 0 0 var(--dl-space-2);
+  color: var(--dl-muted);
+}
+.pairing__label {
+  font-weight: 600;
+  font-size: var(--dl-text-sm);
+}
+.pairing__input {
+  min-height: 48px;
+  padding: 0 var(--dl-space-3);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font: inherit;
+}
+.pairing__input--code {
+  font-family: var(--dl-font-mono);
+  font-size: var(--dl-text-lg);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pairing__error {
+  min-height: 1.5em;
+  color: var(--dl-danger);
+  font-weight: 600;
+}

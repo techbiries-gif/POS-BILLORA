@@ -1,0 +1,14 @@
+[Unit]
+Description=POS print helper (loopback printing bridge for the POS web app)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/pos-print-helper
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

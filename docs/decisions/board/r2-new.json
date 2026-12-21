@@ -1,0 +1,109 @@
+[
+  {
+    "id": "d-arch",
+    "area": "How it's built",
+    "question": "How do the tills, printers and cloud fit together?",
+    "why": "You picked an offline web app that prints to network printers and serves many businesses from one cloud. Something in each store has to hold the sales while offline and drive the printers. I recommend B: one small box per store does both, so every till keeps working and receipt numbers stay in one place.",
+    "urgent": true,
+    "recommended": "b",
+    "options": [
+      {
+        "id": "a",
+        "name": "Each till stands alone",
+        "summary": "Every till keeps its own local database and syncs straight to the cloud; a tiny print service runs on one till.",
+        "pros": ["No extra hardware", "Simplest network"],
+        "cons": ["Tills can't see each other's open tables while offline", "Kitchen printing depends on one till staying on"],
+        "sub": []
+      },
+      {
+        "id": "b",
+        "name": "A store hub",
+        "summary": "A small computer in each store serves the app to all tills over the local network, keeps the store's data and journal, drives every printer, and syncs to the cloud.",
+        "pros": ["Tables, kitchen and readings stay shared during an outage", "One place for receipt numbers and the BIR journal", "Printing is reliable"],
+        "cons": ["One device per store to buy and look after", "The hub needs a backup plan if it fails"],
+        "sub": [
+          {
+            "id": "d-arch-b-hub",
+            "question": "What is the hub?",
+            "why": "Cost, reliability and who installs it. I recommend A.",
+            "recommended": "a",
+            "options": [
+              {"id": "a", "name": "Fanless mini PC", "summary": "An Intel N100-class box with an SSD, about ₱10–15k.", "pros": ["Reliable, quiet, enough power for years"], "cons": ["One more item on the quote"]},
+              {"id": "b", "name": "Raspberry Pi 5", "summary": "Credit-card computer with an SSD, about ₱6–8k.", "pros": ["Cheapest"], "cons": ["SD cards and power cuts are a weak spot", "Less headroom"]},
+              {"id": "c", "name": "One of the tills doubles as hub", "summary": "The main terminal runs the hub in the background.", "pros": ["No extra hardware"], "cons": ["Turning that till off stops the store"]}
+            ]
+          },
+          {
+            "id": "d-arch-b-failover",
+            "question": "What happens if the hub dies mid-service?",
+            "why": "Restaurants can't stop selling. I recommend B.",
+            "recommended": "b",
+            "options": [
+              {"id": "a", "name": "Swap in a spare hub", "summary": "Keep a spare box; restore from the cloud copy.", "pros": ["Simple to build"], "cons": ["Minutes to an hour offline", "Spare hardware cost"]},
+              {"id": "b", "name": "Tills fall back to standalone", "summary": "Each till keeps selling on its own and merges with the hub when it's back.", "pros": ["Selling never stops"], "cons": ["Harder sync logic", "Receipt series per till needed"]},
+              {"id": "c", "name": "Two hubs mirroring each other", "summary": "A second hub takes over automatically.", "pros": ["No interruption"], "cons": ["Double hardware", "Most complex"]}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "name": "Managed sync engine",
+        "summary": "Each till uses a local database kept in sync by a ready-made sync service (such as PowerSync or ElectricSQL); a small print service per store.",
+        "pros": ["Less sync code to write", "Proven conflict handling"],
+        "cons": ["Monthly cost per business", "Tills still can't share data when the internet is down", "Tied to a vendor"],
+        "sub": []
+      }
+    ]
+  },
+  {
+    "id": "d-lang",
+    "area": "How it's built",
+    "question": "Which programming language?",
+    "why": "Affects hiring, speed of work and how much code is shared between till, hub and cloud. I recommend A: one language everywhere, and the one these agents write most reliably.",
+    "recommended": "a",
+    "options": [
+      {"id": "a", "name": "TypeScript everywhere", "summary": "Till (React), hub (Node.js) and cloud all in TypeScript, sharing the tax and pricing code.", "pros": ["Tax and receipt logic written once", "Largest pool of developers in the Philippines"], "cons": ["Node on the hub uses more memory than Go"], "sub": []},
+      {"id": "b", "name": "TypeScript till, Go hub and cloud", "summary": "Web front end in TypeScript, servers in Go.", "pros": ["Small, fast hub program", "Very stable servers"], "cons": ["Tax logic written twice or shipped as WebAssembly", "Two skill sets"], "sub": []},
+      {"id": "c", "name": "TypeScript till, Python back end", "summary": "Web front end in TypeScript, hub and cloud in Python.", "pros": ["Easy reporting and data work"], "cons": ["Tax logic written twice", "Slower hub"], "sub": []}
+    ]
+  },
+  {
+    "id": "d-cloud",
+    "area": "How it's built",
+    "question": "Where does the cloud part run?",
+    "why": "The cloud holds every business's menus, sales history (kept 3 years for the BIR) and head-office reports. I recommend A for speed now with an easy exit later, because it is plain Postgres.",
+    "recommended": "a",
+    "options": [
+      {"id": "a", "name": "Supabase", "summary": "Hosted Postgres with log-in, storage and per-business access rules built in.", "pros": ["Fastest start", "Standard Postgres, can move later"], "cons": ["Monthly cost grows with data", "Singapore is the nearest region"], "sub": []},
+      {"id": "b", "name": "Own Postgres on a cloud provider", "summary": "Run Postgres and the API yourself on AWS, Google Cloud or a local host.", "pros": ["Full control, can host in the Philippines"], "cons": ["You run backups, upgrades and security"], "sub": []},
+      {"id": "c", "name": "Firebase", "summary": "Google's document database with offline support.", "pros": ["Built-in offline sync for simple cases"], "cons": ["Poor fit for accounting-style reports", "Hard to leave"], "sub": []}
+    ]
+  },
+  {
+    "id": "d-milestones",
+    "area": "Release plan",
+    "question": "How is \"everything except Changi\" split into releases?",
+    "why": "You chose the full feature set. Splitting it lets real use start earlier and keeps each release testable. I recommend A: the first release is the smallest one that can issue official receipts.",
+    "urgent": true,
+    "recommended": "a",
+    "options": [
+      {"id": "a", "name": "Compliance first", "summary": "1: selling, payments, receipts, SC/PWD, voids, X/Z readings, journal. 2: tables, kitchen printing, modifiers, split bills. 3: promotions, happy hour, membership. 4: stock, recipes, full reports, head office.", "pros": ["Release 1 can go for BIR accreditation", "Every later release builds on audited money handling"], "cons": ["Full-service features arrive in release 2"], "sub": []},
+      {"id": "b", "name": "Restaurant flow first", "summary": "1: tables, ordering, kitchen printing, bills and payment. 2: BIR journal, readings, accreditation. 3: promotions and membership. 4: stock and reports.", "pros": ["Demo looks complete sooner"], "cons": ["Release 1 can't be used for real sales", "Money handling gets retrofitted for the BIR"], "sub": []},
+      {"id": "c", "name": "One release, then a pilot", "summary": "Build everything, then run a pilot in one restaurant.", "pros": ["One accreditation submission"], "cons": ["Months before any real use", "Hardest to test"], "sub": []}
+    ]
+  },
+  {
+    "id": "d-visual",
+    "area": "Sales screen design",
+    "question": "Which visual style for the sales screen?",
+    "why": "Same layout you picked (search + keypad first), three treatments. This style carries over to the rest of the app. I recommend A as the default with B available as a night mode later.",
+    "urgent": true,
+    "recommended": "a",
+    "options": [
+      {"id": "a", "name": "Daylight", "summary": "Light, calm surfaces, one deep green accent, quiet hairlines.", "pros": ["Easy to read in bright rooms", "Feels premium and modern"], "cons": ["Bright in dim dining rooms"], "mock": null, "sub": []},
+      {"id": "b", "name": "Night service", "summary": "Dark, low-glare surfaces with a mint accent.", "pros": ["Doesn't light up a dim room", "Less eye strain on long evening shifts"], "cons": ["Harder to read in direct sunlight", "Colour-coded keys are less vivid"], "mock": null, "sub": []},
+      {"id": "c", "name": "Big keys", "summary": "High contrast, larger type and keys, category-tinted tiles.", "pros": ["Fastest under pressure", "Easier for older staff"], "cons": ["Fewer items and keys visible at once", "Less refined look"], "mock": null, "sub": []}
+    ]
+  }
+]

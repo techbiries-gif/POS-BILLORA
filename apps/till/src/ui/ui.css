@@ -1,0 +1,172 @@
+/* Till UI kit. Heights are literal px so they hold even where var() is unresolved (tests). */
+
+/* Buttons */
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dl-space-2);
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 var(--dl-space-4);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font-family: var(--dl-font-sans);
+  font-size: var(--dl-text-md);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.dl-btn:hover {
+  background: var(--dl-surface-2);
+}
+.dl-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dl-btn--xl {
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0 var(--dl-space-5);
+  font-size: var(--dl-text-lg);
+}
+.dl-btn--primary {
+  background: var(--dl-accent);
+  border-color: var(--dl-accent);
+  color: var(--dl-accent-contrast);
+}
+.dl-btn--primary:hover {
+  background: var(--dl-accent-hover);
+  border-color: var(--dl-accent-hover);
+}
+.dl-btn--danger {
+  background: var(--dl-surface);
+  border-color: var(--dl-danger);
+  color: var(--dl-danger);
+}
+.dl-btn--danger:hover {
+  background: var(--dl-danger-soft);
+}
+
+/* Money */
+.dl-money {
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Keypad */
+.dl-keypad {
+  display: grid;
+  gap: var(--dl-space-2);
+  max-width: 360px;
+  padding: var(--dl-space-2);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  background: var(--dl-surface-2);
+}
+.dl-key {
+  min-width: 64px;
+  min-height: 64px;
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--dl-text-xl);
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dl-key:hover {
+  background: var(--dl-accent-soft);
+}
+.dl-key:active {
+  background: var(--dl-border);
+}
+.dl-key--enter {
+  background: var(--dl-accent);
+  border-color: var(--dl-accent);
+  color: var(--dl-accent-contrast);
+  font-family: var(--dl-font-sans);
+  font-size: var(--dl-text-md);
+  font-weight: 600;
+}
+.dl-key--enter:hover {
+  background: var(--dl-accent-hover);
+}
+
+/* PIN pad */
+.dl-pinpad {
+  display: grid;
+  gap: var(--dl-space-3);
+  justify-items: center;
+}
+.dl-pin-dots {
+  display: flex;
+  gap: var(--dl-space-3);
+}
+.dl-pin-dot {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--dl-muted);
+  border-radius: 50%;
+}
+.dl-pin-dot--on {
+  background: var(--dl-text);
+  border-color: var(--dl-text);
+}
+.dl-pin-status {
+  margin: 0;
+  color: var(--dl-muted);
+  font-size: var(--dl-text-sm);
+}
+
+/* Dialog */
+.dl-scrim {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--dl-space-4);
+  background: var(--dl-scrim);
+  z-index: 100;
+}
+.dl-dialog {
+  width: min(480px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--dl-space-5);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  background: var(--dl-surface);
+}
+.dl-dialog__title {
+  font-size: var(--dl-text-lg);
+  margin-bottom: var(--dl-space-4);
+}
+.dl-dialog__body {
+  display: grid;
+  gap: var(--dl-space-3);
+}
+
+/* Demo page (replaced by later tasks) */
+.dl-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--dl-space-5) var(--dl-space-4);
+  display: grid;
+  gap: var(--dl-space-5);
+}
+.dl-total {
+  font-size: var(--dl-text-2xl);
+  line-height: 1.1;
+}

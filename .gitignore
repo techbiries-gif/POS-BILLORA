@@ -1,0 +1,30 @@
+# Monorepo dependencies and build artifacts
+node_modules
+dist
+coverage
+
+# graphify: machine-local cache and interpreter/root pointers
+graphify-out/cache/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/.graphify_*.json
+
+# Scans that are not part of the POS docs and may contain personal data
+docs/manual/general/Image (104).jpg
+docs/manual/general/Image (105).jpg
+docs/manual/general/Image (148).jpg
+docs/manual/permits/Image (16).jpg
+
+# graphify: dated backups of earlier graphs and label signatures (local only)
+graphify-out/20[0-9][0-9]-*/
+graphify-out/.graphify_*.sig
+
+# Claude Code agent worktrees (local only)
+.claude/worktrees/
+
+# print helper build cache (downloaded Node binaries)
+apps/print-helper/.cache/
+# Playwright output
+test-results
+playwright-report
+test-results-*

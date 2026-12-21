@@ -1,0 +1,7 @@
+{
+  "main": "dist/.build/bundle.cjs",
+  "output": "dist/.build/sea-prep.blob",
+  "disableExperimentalSEAWarning": true,
+  "useCodeCache": false,
+  "useSnapshot": false
+}

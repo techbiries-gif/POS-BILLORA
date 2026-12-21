@@ -1,0 +1,21 @@
+{
+  "name": "@pos-base/core",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "fast-check": "^3"
+  }
+}

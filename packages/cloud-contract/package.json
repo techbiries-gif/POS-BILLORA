@@ -1,0 +1,23 @@
+{
+  "name": "@pos-base/cloud-contract",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "gen:db": "node scripts/gen-db-types.mjs && prettier --write src/database.types.ts"
+  },
+  "dependencies": {
+    "@pos-base/core": "workspace:*",
+    "zod": "^3"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "~5",
+    "vitest": "^2"
+  }
+}

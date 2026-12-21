@@ -1,0 +1,21 @@
+{
+  "name": "@pos-base/daylight",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Daylight design tokens and fonts for pos-base apps",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./fonts.css": "./fonts.css",
+    "./base.css": "./base.css"
+  },
+  "files": [
+    "tokens.css",
+    "fonts.css",
+    "base.css"
+  ],
+  "dependencies": {
+    "@fontsource/public-sans": "^5",
+    "@fontsource/bricolage-grotesque": "^5",
+    "@fontsource/jetbrains-mono": "^5"
+  }
+}

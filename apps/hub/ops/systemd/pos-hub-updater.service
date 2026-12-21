@@ -1,0 +1,8 @@
+[Unit]
+Description=POS Hub Updater Service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/pos-hub/current/bin/pos-hub-updater check
+
+[Install]

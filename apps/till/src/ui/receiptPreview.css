@@ -1,0 +1,16 @@
+.receipt-preview {
+  margin: 0;
+  padding: var(--dl-space-4);
+  max-width: 100%;
+  max-height: 55vh;
+  overflow: auto;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  font-family: var(--dl-font-mono);
+  font-size: var(--dl-text-sm);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}

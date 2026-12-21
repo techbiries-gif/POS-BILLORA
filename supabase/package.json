@@ -1,0 +1,19 @@
+{
+  "name": "@pos-base/supabase",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "db:test": "node ../scripts/db-test/run.mjs",
+    "gen:event-hash-vectors": "UPDATE_EVENT_HASH_VECTORS=1 vitest run test/event-hash-vectors.test.ts"
+  },
+  "devDependencies": {
+    "@pos-base/core": "workspace:*",
+    "@supabase/supabase-js": "^2",
+    "@types/node": "^22",
+    "typescript": "~5",
+    "vitest": "^2"
+  }
+}

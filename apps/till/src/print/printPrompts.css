@@ -1,0 +1,24 @@
+.print-fault {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dl-space-3);
+  padding: var(--dl-space-2) var(--dl-space-4);
+  background: var(--dl-warning-bg);
+  color: var(--dl-warning);
+  border-bottom: 1px solid var(--dl-border);
+  font-weight: 600;
+}
+.print-prompt__text {
+  margin: 0 0 var(--dl-space-3);
+  color: var(--dl-muted);
+}
+.print-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dl-space-3);
+  margin-top: var(--dl-space-4);
+}

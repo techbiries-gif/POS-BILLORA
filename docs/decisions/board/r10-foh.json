@@ -1,0 +1,859 @@
+[
+ {
+  "id": "r2-foh-offline-owner",
+  "area": "Release 2 · Tables",
+  "question": "When the store hub is down, who can work on a table that several tills share?",
+  "why": "Today each till holds one bill at a time, on its own. With tables, the same open table is used from the waiter's tablet and the cashier's till. While the hub is up it keeps every open table and all tills see the same thing. When it goes down, tills work alone and cannot see each other's changes. Two tills changing the same table then means food ordered twice or a table paid twice. I recommend A: each table stays with the till that last worked on it, so nothing can clash, and a supervisor can move it if that till is dead. B is quicker on the night but lets a table be paid twice. C works best but means building a second hub.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Each table stays with its last till",
+    "summary": "While the hub is down, a table can only be changed and paid on the till that last worked on it. Other tills show a read-only copy marked \"On POS-02 – hub offline\". Tables opened during the outage belong to the till that opened them.",
+    "pros": [
+     "No clashes: two tills can never change or pay the same table",
+     "Catch-up after the outage is simple, because only one till changed each table",
+     "Uses the hub and standalone mode already built in release 1"
+    ],
+    "cons": [
+     "If the waiter's tablet is dead or flat, its tables are stuck until a supervisor moves them",
+     "The cashier can't settle a table that's held on a waiter's tablet without moving it first"
+    ],
+    "mock": null,
+    "sub": [
+     {
+      "id": "r2-foh-offline-takeover",
+      "area": "Release 2 · Tables",
+      "question": "While the hub is down, how does a table move to another till?",
+      "why": "Needed when the till holding a table is dead, flat or out of reach. I recommend A because a flat tablet is the usual case, and it then can't do a hand-off itself. If the old till turns out to be alive and also took payment, the hub flags the double payment for a manager to refund when it comes back.",
+      "status": "open",
+      "recommended": "a",
+      "options": [
+       {
+        "id": "a",
+        "name": "Supervisor takes it over",
+        "summary": "On another till, a supervisor PIN moves the table there. The screen warns that the other till must be off or no longer used for this table.",
+        "pros": [
+         "Works even when the old till is dead",
+         "One step, logged with the supervisor's name"
+        ],
+        "cons": [
+         "If the old till was alive and kept going, the table can be paid twice; a manager sorts it out after the outage"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "b",
+        "name": "No moving until the hub is back",
+        "summary": "The table can only be finished on the till that holds it. If that till is dead, the guests wait or a manager writes the bill by hand.",
+        "pros": [
+         "Can never be paid twice"
+        ],
+        "cons": [
+         "A flat tablet blocks a table during service",
+         "Hand-written bills are a BIR risk"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "c",
+        "name": "Hand-off code between the two tills",
+        "summary": "The old till shows a QR code with the table on it; the new till scans it with its camera. The old till then marks the table as handed over.",
+        "pros": [
+         "Safe: the table exists on one till only",
+         "No supervisor needed"
+        ],
+        "cons": [
+         "Both tills must be working, so it doesn't help with a dead tablet",
+         "Needs a camera on the till; PCs often don't have one",
+         "Large tables may not fit in one code"
+        ],
+        "mock": null,
+        "sub": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b",
+    "name": "Any till can change any table",
+    "summary": "Every till keeps a copy of all open tables. While the hub is down, any till can add food or take payment. When the hub returns, the changes are put together.",
+    "pros": [
+     "Nothing is ever blocked during an outage"
+    ],
+    "cons": [
+     "A table can be paid on two tills, giving two invoices for one meal",
+     "Food added on one till isn't seen on the others, so staff order it again",
+     "Splits or moves done on two tills can't be put together cleanly"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "A backup till acts as the hub",
+    "summary": "One till per store (a PC or Android tablet) is set as the backup. While the hub is down, its print helper keeps the open tables and the other tills use it instead.",
+    "pros": [
+     "Shared tables keep working fully during an outage"
+    ],
+    "cons": [
+     "We'd build a second, smaller hub inside the print helper",
+     "The backup till must be on and in reach; if it's also down we're back to A or B",
+     "Two places that can hold tables means more ways to go wrong"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "urgent": true
+ },
+ {
+  "id": "r2-foh-check-journal",
+  "area": "Release 2 · Tables",
+  "question": "Is every change to an open table recorded in the tamper-proof journal?",
+  "why": "Release 1 records only invoices, voids, shifts and readings. Tables add a new risk: food that was ordered and served but never billed, or a dish moved off a bill. BIR asks the supplier to explain how voided and unrecorded sales are caught (checklist item 24). I recommend A: it gives a full trail, and it also carries table changes from a till that was offline, using the sync that already works.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Yes, every change",
+    "summary": "Opening a table, adding or sending food, moving, joining, splitting and changing the guest count are each recorded on the till that did it.",
+    "pros": [
+     "Full trail of who ordered what and where it went",
+     "Offline tills' table changes reach the hub the same safe way as sales",
+     "Can answer BIR item 24 with real data"
+    ],
+    "cons": [
+     "The journal gets several times bigger",
+     "The printed electronic journal needs to skip these lines or it becomes very long"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Only what release 1 records, plus moves",
+    "summary": "The open table is a working copy on the hub. Only invoices, voids after the kitchen and table moves are recorded.",
+    "pros": [
+     "Smaller journal; nothing new for BIR to read"
+    ],
+    "cons": [
+     "Changes made on an offline till need a second way to reach the hub",
+     "Weak trail for food served but never billed"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "A separate order log",
+    "summary": "Table changes go in their own log, synced like the journal but outside the tamper-proof chain.",
+    "pros": [
+     "The BIR journal stays exactly as in release 1"
+    ],
+    "cons": [
+     "Two sync paths to build and test",
+     "The order log can be changed, so it proves less"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-foh-floor",
+  "area": "Release 2 · Tables",
+  "question": "What does staff see when they pick a table?",
+  "why": "This is the screen waiters use all night. You chose search and keypad first for the sales screen. I recommend B: table tiles grouped by area with a keypad to jump to a table number. It matches that choice, works the same on a 10-inch tablet and a till, and doesn't need a map editor in the back office. A looks like the room but costs a drawing tool and more set-up per store.",
+  "status": "open",
+  "recommended": "b",
+  "options": [
+   {
+    "id": "a",
+    "name": "Drawn floor map",
+    "summary": "The room drawn to shape, as in the Raptor spec: tables placed where they stand, coloured by status. Tap a table to open it.",
+    "pros": [
+     "Staff find tables by where they are in the room",
+     "Familiar from the Raptor spec and other restaurant POS"
+    ],
+    "cons": [
+     "Needs a drag-and-drop floor editor in the back office",
+     "Hard to read on a small tablet; big rooms need scrolling or several maps",
+     "Must be redrawn when tables move"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Table tiles by area, with keypad",
+    "summary": "Tiles for each table, grouped by area (Main hall, Al fresco, VIP). Each tile shows status, guests, time seated and total. A keypad jumps straight to a table number.",
+    "pros": [
+     "Fast with the keypad, like the sales screen",
+     "Tables are just a list in the back office: name, area, seats",
+     "Same screen works on tablets and tills"
+    ],
+    "cons": [
+     "Doesn't show where a table is in the room"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "List of open bills",
+    "summary": "No table view: a list of open bills (table, guests, waiter, total, time) and a keypad to type a table number to open a new one.",
+    "pros": [
+     "Least to build",
+     "Works for any size of restaurant"
+    ],
+    "cons": [
+     "Can't see which tables are free at a glance",
+     "Weak for hosts seating guests"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "visual": true
+ },
+ {
+  "id": "r2-foh-tabs",
+  "area": "Release 2 · Tables",
+  "question": "Can an order be kept open without a table?",
+  "why": "Counter, take-out and bar guests sometimes order now and pay later. The Raptor spec gives such an order an automatic number (FO3.1) or a typed one such as TA-01 (FO3.2). I recommend A, which follows Raptor and keeps take-out simple.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Yes, numbered automatically",
+    "summary": "An order started without a table gets the next number (e.g. 101), with an optional name such as \"Kuya Jun\". It shows with the open tables.",
+    "pros": [
+     "Follows the Raptor spec",
+     "Fast at the counter"
+    ],
+    "cons": [
+     "More open orders on screen to keep track of"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "No, tables only",
+    "summary": "Only tables can stay open. Take-out and counter orders are paid straight away, as in release 1.",
+    "pros": [
+     "Simplest",
+     "Nothing left unpaid at the counter"
+    ],
+    "cons": [
+     "Can't run a bar tab or a pay-later take-out order"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Named tabs only",
+    "summary": "An order without a table must be given a name (\"Bar – Mark\"); no automatic numbers.",
+    "pros": [
+     "Easy to find a regular's tab by name"
+    ],
+    "cons": [
+     "Typing a name slows down the counter",
+     "Two guests with the same name get confused"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-foh-guests",
+  "area": "Release 2 · Tables",
+  "question": "When do staff enter how many guests are at the table?",
+  "why": "The guest count is what the SC/PWD per-head share is divided by (release 1: bill ÷ guests × number of seniors or PWDs), and it prints on the invoice. A wrong count means a wrong discount. I recommend A: ask once when the table is opened, as Raptor does (\"Cover\").",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Required when the table is opened",
+    "summary": "Opening a table shows a keypad: \"How many guests?\" It can be changed later; changes are logged.",
+    "pros": [
+     "The count is there before any discount is worked out",
+     "Also feeds covers per day in reports"
+    ],
+    "cons": [
+     "One extra tap per table"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Optional, filled from the table's seats",
+    "summary": "The table's seat count is used unless staff change it. Payment asks to confirm it only when SC/PWD is used.",
+    "pros": [
+     "No extra tap for most tables"
+    ],
+    "cons": [
+     "Seat count is often wrong (4-seater with 2 guests), so covers reports are off",
+     "Easy to confirm without checking"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Only asked at payment",
+    "summary": "No guest count while ordering. The payment screen asks for it.",
+    "pros": [
+     "Nothing extra while ordering"
+    ],
+    "cons": [
+     "Split by seat and even splits need the count earlier",
+     "No covers figures for open tables"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-foh-move-rules",
+  "area": "Release 2 · Tables",
+  "question": "Who can move food between tables and join tables?",
+  "why": "The Raptor spec has three moves: move a whole table (FO15.1), move one item to another table (FO15.2) and join tables into one bill (FO18). Moving a dish off a bill after it was served is a common way to lose a sale. I recommend C, which follows the release 1 rule for voids: free before the kitchen has the order, supervisor after.",
+  "status": "open",
+  "recommended": "c",
+  "options": [
+   {
+    "id": "a",
+    "name": "Anyone, always logged",
+    "summary": "Any staff member can move items, move tables and join tables. Every move is recorded.",
+    "pros": [
+     "Fastest on a busy night"
+    ],
+    "cons": [
+     "A dish can quietly move to a table that leaves unpaid"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Supervisor for every move",
+    "summary": "Every move or join needs a supervisor PIN.",
+    "pros": [
+     "Tightest control"
+    ],
+    "cons": [
+     "Slows service; moving a party to a bigger table needs a supervisor"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Supervisor once food is sent to the kitchen",
+    "summary": "Moving a whole table is free. Moving single items or joining tables needs a supervisor PIN once any of those items has gone to the kitchen.",
+    "pros": [
+     "Same rule staff already know from voids",
+     "Normal table changes stay quick"
+    ],
+    "cons": [
+     "Slightly more to explain in training"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-foh-day-end",
+  "area": "Release 2 · Tables",
+  "question": "What happens to tables still open at the end-of-day reading?",
+  "why": "With tables, a group can still be eating when the store's business day cuts off. Nothing is a sale until it is paid and invoiced, so an open table is not in the Z reading. I recommend A: carry it over, list it on the reading so the manager sees it, and close empty tables automatically (Raptor \"Finalize all empty open tables\").",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Carry over, listed on the reading",
+    "summary": "Open tables carry into the next business day and are paid then. The Z reading lists them under \"Open tables – not yet sales\". Empty tables close themselves.",
+    "pros": [
+     "Never blocks the end of day",
+     "Manager sees what is still unpaid"
+    ],
+    "cons": [
+     "A late table's sale lands in the next business day"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Z reading refused until all are closed",
+    "summary": "No till can do its Z reading while any table in the store is open.",
+    "pros": [
+     "Every day ends clean"
+    ],
+    "cons": [
+     "One slow table holds up every till",
+     "Staff may void a table just to finish the day"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Supervisor must close each one",
+    "summary": "Before the Z reading, a supervisor must take payment or void each open table with food on it.",
+    "pros": [
+     "Forces a decision on every unpaid table"
+    ],
+    "cons": [
+     "Awkward when guests are still eating",
+     "More voids on the reports"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-foh-invoice-per-split",
+  "area": "Release 2 · Split bills",
+  "question": "When a table splits the bill, does each guest get their own sales invoice?",
+  "why": "This decides how the invoice, the serial numbers and the readings work for splits. The Philippine documents don't cover it. The Raptor spec makes each split its own bill with its own receipt number (FO16, FO17). I recommend A: it follows Raptor, every guest who pays gets a proper invoice (some need one with their company's name and TIN), and a senior's discount sits on their own invoice. To confirm with the BIR consultant.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Yes, one invoice per split",
+    "summary": "Each split is paid and printed as its own sales invoice, numbered from the paying till's series, marked \"Table 12 · Bill 2 of 4\".",
+    "pros": [
+     "Each guest gets an invoice for exactly what they paid",
+     "Buyer name and TIN can go on just one guest's invoice",
+     "Follows the Raptor spec"
+    ],
+    "cons": [
+     "More invoices and paper per table",
+     "Even splits need a way to show a quarter of each dish (see below)"
+    ],
+    "mock": null,
+    "sub": [
+     {
+      "id": "r2-foh-even-lines",
+      "area": "Release 2 · Split bills",
+      "question": "On an even split, how does each invoice list the food?",
+      "why": "An even split of 4 means each guest pays a quarter of every dish. Raptor prints each dish with a fraction (0.2 × Chicken Rice). I recommend A: every invoice stays itemised, which is what BIR expects of an invoice.",
+      "status": "open",
+      "recommended": "a",
+      "options": [
+       {
+        "id": "a",
+        "name": "Every dish as a fraction",
+        "summary": "¼ Kare-Kare ₱172.50, ¼ Crispy Pata ₱195.00 and so on, as in Raptor.",
+        "pros": [
+         "Fully itemised",
+         "Follows the Raptor spec",
+         "Readings count dishes correctly (4 × ¼ = 1)"
+        ],
+        "cons": [
+         "Long invoices for big tables",
+         "Quantities stop being whole numbers in the system"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "b",
+        "name": "One share line, dishes listed without prices",
+        "summary": "\"Table 12 – share 1 of 4 ₱560.00\", with the dishes listed below for information only.",
+        "pros": [
+         "Short and easy to read"
+        ],
+        "cons": [
+         "Item sales reports can't count these dishes cleanly",
+         "Less clearly itemised for BIR"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "c",
+        "name": "One line per tax type, no dishes",
+        "summary": "\"Food and drinks, share 1 of 4 ₱560.00\" and nothing else.",
+        "pros": [
+         "Shortest"
+        ],
+        "cons": [
+         "Not itemised; most likely to be questioned by BIR"
+        ],
+        "mock": null,
+        "sub": []
+       }
+      ]
+     },
+     {
+      "id": "r2-foh-split-pay-timing",
+      "area": "Release 2 · Split bills",
+      "question": "Can one guest pay their split while the rest of the table stays open?",
+      "why": "Guests often leave early. With one invoice per split, paying a split just issues that guest's invoice. I recommend A. C adds deposits toward a table (Raptor's Deposits key), but money taken before an invoice is a BIR question we'd rather avoid in release 2.",
+      "status": "open",
+      "recommended": "a",
+      "options": [
+       {
+        "id": "a",
+        "name": "Yes, any split, any time",
+        "summary": "Pay bill 2 of 4 now; the table stays open with the other bills.",
+        "pros": [
+         "Matches how groups actually leave",
+         "Each payment has its invoice straight away"
+        ],
+        "cons": [
+         "A table can be half-paid for a while; the floor shows it"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "b",
+        "name": "All splits paid together",
+        "summary": "Splits are worked out, then all are paid in one go.",
+        "pros": [
+         "Simple to follow at the till"
+        ],
+        "cons": [
+         "Early leavers have to wait or pay for others"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "c",
+        "name": "Any time, plus deposits",
+        "summary": "As A, and a guest can also pay a set amount (₱1,000) toward the table, shown on the final invoice.",
+        "pros": [
+         "Handles \"I'll leave ₱1,000 for my share\""
+        ],
+        "cons": [
+         "Money taken with no invoice yet; needs BIR advice",
+         "Deposits must be tracked across tills and outages"
+        ],
+        "mock": null,
+        "sub": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b",
+    "name": "No, one invoice per table",
+    "summary": "Splits only divide the payment: one invoice for the whole table lists several payments (e.g. Cash ₱616, GCash ₱616, Card ₱616, Cash ₱400).",
+    "pros": [
+     "Fewest invoices",
+     "No fractions of dishes"
+    ],
+    "cons": [
+     "The table must be paid in full before anyone gets an invoice",
+     "A guest who needs their own invoice with a TIN can't get one",
+     "A senior's discount details sit on everyone's invoice"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Own invoices for item and seat splits, one for even splits",
+    "summary": "Splitting by item or seat gives each guest an invoice. An even split stays one invoice with several equal payments.",
+    "pros": [
+     "No fractions of dishes"
+    ],
+    "cons": [
+     "Two different rules for staff to learn",
+     "An even split can't be paid by guests one at a time"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "urgent": true
+ },
+ {
+  "id": "r2-foh-shared-dish",
+  "area": "Release 2 · Split bills",
+  "question": "Can one dish be divided between two or more bills?",
+  "why": "Filipino meals are usually shared: one Kare-Kare for the table. Splitting by item is awkward if a shared dish has to go whole to one person. I recommend A: halves, thirds and quarters cover nearly every case.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Yes, into halves, thirds or quarters",
+    "summary": "Tap a dish, choose \"Share between 2\" and pick the bills: each gets ½ Kare-Kare ₱345.00.",
+    "pros": [
+     "Fits family-style meals",
+     "Amounts stay easy to check"
+    ],
+    "cons": [
+     "Dish quantities can be fractions (same as even splits)"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "No, whole dishes only",
+    "summary": "Each dish goes whole to one bill. For shared food, use an even split.",
+    "pros": [
+     "Simplest",
+     "Whole quantities everywhere"
+    ],
+    "cons": [
+     "Mixed tables (some shared, some own dishes) can't be split fairly"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Yes, any fraction or peso amount",
+    "summary": "Staff can type any share, e.g. ₱200 of a ₱690 dish.",
+    "pros": [
+     "Covers every case"
+    ],
+    "cons": [
+     "Easy to make mistakes; odd centavos",
+     "Harder to check and to count on reports"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-foh-seats",
+  "area": "Release 2 · Split bills",
+  "question": "Do staff record a seat number for each dish?",
+  "why": "Splitting by seat needs to know who ordered what. The Raptor spec keeps a seat number on each item. The kitchen printing manager may also print the seat on kitchen slips. I recommend A: seats when they help, never forced.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Optional seat, default \"shared\"",
+    "summary": "While ordering, staff can tap a seat (1–4) before adding dishes. Dishes without a seat count as shared.",
+    "pros": [
+     "Split by seat is one tap when seats were used",
+     "No extra work for tables that don't need it"
+    ],
+    "cons": [
+     "Only as good as staff's habits"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Required for every dine-in dish",
+    "summary": "No dine-in dish can be added without a seat (or \"shared\").",
+    "pros": [
+     "Split by seat always works",
+     "Kitchen can serve by seat"
+    ],
+    "cons": [
+     "Slows ordering for every table, even ones that never split"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "No seats",
+    "summary": "Splits are by item or even only; \"by seat\" is dropped from release 2.",
+    "pros": [
+     "Least to build",
+     "Fastest ordering"
+    ],
+    "cons": [
+     "Large groups split slowly, item by item"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-foh-split-screen",
+  "area": "Release 2 · Split bills",
+  "question": "What does the split bill screen look like?",
+  "why": "This screen handles split by item, by seat and evenly. The Raptor spec shows the bill beside several bill columns and moves items between them (FO16). I recommend A: it shows every bill at once on a 1280 × 800 screen, and \"By seat\" and \"Evenly\" are buttons that fill the columns, which staff can then adjust.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Bill columns side by side",
+    "summary": "The table's dishes on the left, up to four bill columns beside it (more by scrolling). Tap a dish, then tap a bill. Buttons: By seat, Evenly, Share dish, Pay this bill.",
+    "pros": [
+     "All bills visible at once",
+     "Follows the Raptor spec",
+     "Works for all three ways of splitting"
+    ],
+    "cons": [
+     "Busy with many bills; narrow columns on a tablet"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "One guest at a time",
+    "summary": "Tabs across the top (Guest 1, 2, 3…). For the selected guest, tick their dishes from the full list; a running total shows.",
+    "pros": [
+     "Large, easy-to-hit rows",
+     "Calm on a tablet"
+    ],
+    "cons": [
+     "Can't see all bills at once",
+     "Easy to leave a dish on nobody's bill"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Seat cards",
+    "summary": "The bill shown as cards per seat, plus a \"Shared\" card. Drag or tap dishes between cards; each card has a Pay button.",
+    "pros": [
+     "Very clear when seats were recorded"
+    ],
+    "cons": [
+     "Weak when seats weren't used",
+     "Dragging is hard to do accurately on a busy night"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "visual": true
+ },
+ {
+  "id": "r2-foh-scpwd-split",
+  "area": "Release 2 · SC/PWD and invoices",
+  "question": "When a table with a senior or PWD splits the bill, how is their discount worked out?",
+  "why": "In release 1, a group meal gets a per-head share: bill ÷ guests × number of seniors/PWDs. Example, table of 4 with one senior, ₱2,240 of food: her share is ₱560, VAT removed → ₱500, 20% off → she pays ₱400. When she has her own bill, her own dishes can be identified. I recommend A: the discount is on her own dishes when the split shows them, and on the per-head share when the food is shared. To confirm with the BIR consultant.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Follows how the bill was split",
+    "summary": "Split by item or seat: the discount is on the senior's own dishes. Even split: the per-head share, as in release 1. It sits on the senior's own invoice.",
+    "pros": [
+     "The discount matches what the senior actually ate",
+     "Even split works exactly as release 1",
+     "Each discount is on the invoice with the holder's name and ID"
+    ],
+    "cons": [
+     "Two ways of working it out, depending on the split"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Always the per-head share",
+    "summary": "However the table is split, the senior's bill gets the per-head share of the whole table.",
+    "pros": [
+     "One rule, same as release 1"
+    ],
+    "cons": [
+     "If the senior had a ₱900 dish and the per-head share is ₱560, the discount is on less than they ate (or more, the other way round)"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "No discount on even splits",
+    "summary": "A senior/PWD discount on a split table needs a split by item or seat, so their own bill holds their own dishes.",
+    "pros": [
+     "Discount always on identifiable dishes"
+    ],
+    "cons": [
+     "Family-style tables must be split by item first",
+     "Slower at the till"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "urgent": true
+ },
+ {
+  "id": "r2-foh-prebill",
+  "area": "Release 2 · SC/PWD and invoices",
+  "question": "What does the bill printed before payment look like?",
+  "why": "Guests ask for the bill before paying. It is not a sales invoice, and BIR must not mistake it for one. Release 1's no-sale slip already says \"THIS IS NOT AN OFFICIAL RECEIPT\" (checklist item 11). I recommend A: an unnumbered bill with the same warning, plus \"not valid for claim of input tax\" (a line BIR uses for documents that are not invoices; to confirm with the consultant). It can print per split.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Unnumbered bill with warnings",
+    "summary": "\"BILL – Table 12\", guests, dishes, subtotal, service charge, VAT and total, then \"THIS IS NOT AN OFFICIAL RECEIPT\" and \"THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX\". Each print is recorded; reprints say REPRINT.",
+    "pros": [
+     "Clearly not an invoice",
+     "Same pattern as the no-sale slip",
+     "Prints per split too"
+    ],
+    "cons": [
+     "Paper per print"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Numbered statement",
+    "summary": "As A, with its own number per till (S-000123).",
+    "pros": [
+     "Easier to trace each printed bill"
+    ],
+    "cons": [
+     "Another numbered series to explain to BIR and show on readings"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "No printed bill",
+    "summary": "The total is shown on the tablet or till screen to the guest; paper only after payment.",
+    "pros": [
+     "No paper",
+     "Nothing for BIR to confuse with an invoice"
+    ],
+    "cons": [
+     "Guests in the Philippines expect a printed bill to check",
+     "Waiters must bring the tablet to the table"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "visual": true
+ }
+]

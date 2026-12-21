@@ -1,0 +1,9 @@
+docs/
+graphify-out/
+.claude/
+pnpm-lock.yaml
+node_modules
+dist
+coverage
+CLAUDE.md
+packages/cloud-contract/fixtures

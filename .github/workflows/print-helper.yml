@@ -1,0 +1,161 @@
+name: print-helper
+
+on:
+  push:
+    paths:
+      - 'apps/print-helper/**'
+      - 'packages/escpos-transport/**'
+      - 'packages/core/**'
+      - '.github/workflows/print-helper.yml'
+  pull_request:
+    paths:
+      - 'apps/print-helper/**'
+      - 'packages/escpos-transport/**'
+      - 'packages/core/**'
+      - '.github/workflows/print-helper.yml'
+
+jobs:
+  test:
+    name: test, typecheck, conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - name: Test
+        run: |
+          corepack pnpm --filter @pos-base/escpos-transport test
+          corepack pnpm --filter @pos-base/print-helper test
+      - name: Typecheck
+        run: |
+          corepack pnpm --filter @pos-base/escpos-transport typecheck
+          corepack pnpm --filter @pos-base/print-helper typecheck
+      - name: Conformance (in-process TypeScript helper)
+        run: corepack pnpm --filter @pos-base/print-helper conformance
+
+  build-linux:
+    name: build linux-x64 binary, run conformance against it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - name: Build and test the single-file binary
+        env:
+          PRINT_HELPER_BUILD_TEST: '1'
+          POS_HUB_DOMAIN: ${{ vars.POS_HUB_DOMAIN }}
+        run: corepack pnpm --filter @pos-base/print-helper test build
+      - name: Build release binary with the real hub domain
+        env:
+          POS_HUB_DOMAIN: ${{ vars.POS_HUB_DOMAIN }}
+        run: corepack pnpm --filter @pos-base/print-helper build:sea --target linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pos-print-helper-linux-x64
+          path: |
+            apps/print-helper/dist/pos-print-helper-linux-x64
+            apps/print-helper/dist/manifest.json
+
+  build-windows:
+    name: build windows-x64 binary, sign, run conformance against it
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - name: Build and test the single-file binary (hub domain test.local)
+        env:
+          PRINT_HELPER_BUILD_TEST: '1'
+        run: corepack pnpm --filter @pos-base/print-helper test build
+      - name: Build release binary with the real hub domain
+        env:
+          POS_HUB_DOMAIN: ${{ vars.POS_HUB_DOMAIN }}
+        run: corepack pnpm --filter @pos-base/print-helper build:sea --target win-x64
+      - name: Sign (Authenticode, skipped when the secret is absent)
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: ./apps/print-helper/build/sign-windows.ps1 -File apps/print-helper/dist/pos-print-helper-windows-x64.exe
+      - name: Re-hash the signed binary into the manifest
+        env:
+          POS_HUB_DOMAIN: ${{ vars.POS_HUB_DOMAIN }}
+        run: corepack pnpm --filter @pos-base/print-helper build:sea --target win-x64 --manifest-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pos-print-helper-windows-x64
+          path: |
+            apps/print-helper/dist/pos-print-helper-windows-x64.exe
+            apps/print-helper/dist/manifest.json
+
+  install-linux:
+    name: installer dry run (and optional real systemd --user run)
+    runs-on: ubuntu-latest
+    needs: build-linux
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - name: Installer test (--no-systemd, temp HOME)
+        run: corepack pnpm --filter @pos-base/print-helper test install
+      - uses: actions/download-artifact@v4
+        with:
+          name: pos-print-helper-linux-x64
+          path: artifact
+      - name: Real install, hello, idempotent re-install, uninstall (needs a user systemd session)
+        continue-on-error: true
+        run: |
+          chmod +x artifact/pos-print-helper-linux-x64
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          sudo loginctl enable-linger "$USER" || true
+          systemctl --user is-system-running --wait || true
+          bash apps/print-helper/install/linux/install.sh --binary artifact/pos-print-helper-linux-x64
+          curl -fsS http://127.0.0.1:9123/v1/hello
+          bash apps/print-helper/install/linux/install.sh --binary artifact/pos-print-helper-linux-x64
+          bash apps/print-helper/install/linux/uninstall.sh
+          test ! -e "$HOME/.local/bin/pos-print-helper"
+          test ! -e "$HOME/.config/systemd/user/pos-print-helper.service"
+
+  install-windows:
+    name: install, hello, reinstall, uninstall on Windows
+    runs-on: windows-latest
+    needs: build-windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pos-print-helper-windows-x64
+          path: dist
+      - name: Install and check hello
+        shell: pwsh
+        run: |
+          ./apps/print-helper/install/windows/install.ps1 -Binary (Resolve-Path dist/pos-print-helper-windows-x64.exe)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Invoke-RestMethod -Uri http://127.0.0.1:9123/v1/hello -TimeoutSec 5 | ConvertTo-Json
+          if (-not (Get-ScheduledTask -TaskName 'POS Print Helper' -ErrorAction SilentlyContinue)) { throw 'task missing' }
+      - name: Install again (idempotent)
+        shell: pwsh
+        run: |
+          $before = (Get-FileHash "$env:LOCALAPPDATA\pos-print-helper\pos-print-helper.exe").Hash
+          ./apps/print-helper/install/windows/install.ps1 -Binary (Resolve-Path dist/pos-print-helper-windows-x64.exe)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash "$env:LOCALAPPDATA\pos-print-helper\pos-print-helper.exe").Hash -ne $before) { throw 'exe changed' }
+          if (@(Get-ScheduledTask -TaskName 'POS Print Helper').Count -ne 1) { throw 'duplicate task' }
+      - name: Uninstall and check nothing is left
+        shell: pwsh
+        run: |
+          ./apps/print-helper/install/windows/uninstall.ps1
+          if (Get-ScheduledTask -TaskName 'POS Print Helper' -ErrorAction SilentlyContinue) { throw 'task still registered' }
+          if (Test-Path "$env:LOCALAPPDATA\pos-print-helper\pos-print-helper.exe") { throw 'exe still there' }

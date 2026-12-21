@@ -1,0 +1,24 @@
+{
+  "hubDomain": "example.ph",
+  "cases": [
+    { "origin": "https://h-abc123.hub.example.ph", "expected": true },
+    { "origin": "https://h-9.hub.example.ph", "expected": true },
+    { "origin": "http://h-abc123.hub.example.ph", "expected": false },
+    { "origin": "https://evil.com", "expected": false },
+    { "origin": "https://h-abc.hub.example.ph.evil.com", "expected": false },
+    { "origin": "https://evil.com/https://h-abc.hub.example.ph", "expected": false },
+    { "origin": "https://xh-abc.hub.example.ph", "expected": false },
+    { "origin": "https://h-.hub.example.ph", "expected": false },
+    { "origin": "https://h-abc.hub.exampleXph", "expected": false },
+    { "origin": "https://h-abc.hub.example.ph:443", "expected": false },
+    { "origin": "https://h-abc.hub.example.ph:8443", "expected": false },
+    { "origin": "https://h-abc.hub.example.ph/", "expected": false },
+    { "origin": "https://h-abc.hub.example.ph/path", "expected": false },
+    { "origin": "https://H-ABC123.hub.example.ph", "expected": false },
+    { "origin": "https://h-abc.HUB.example.ph", "expected": false },
+    { "origin": "https://user@h-abc.hub.example.ph", "expected": false },
+    { "origin": "https://a.h-abc.hub.example.ph", "expected": false },
+    { "origin": "null", "expected": false },
+    { "origin": "", "expected": false }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@pos-base/till",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "react-router-dom": "^7",
+    "@pos-base/core": "workspace:*",
+    "@pos-base/daylight": "workspace:*",
+    "@pos-base/hub": "workspace:*",
+    "@pos-base/print-helper": "workspace:*",
+    "dexie": "^4",
+    "zod": "^3"
+  },
+  "devDependencies": {
+    "vite": "^6",
+    "@vitejs/plugin-react": "^4",
+    "vite-plugin-pwa": "^1",
+    "vitest": "^3",
+    "jsdom": "^24",
+    "@testing-library/react": "^16",
+    "@testing-library/dom": "^10",
+    "@testing-library/user-event": "^14",
+    "@testing-library/jest-dom": "^6",
+    "fake-indexeddb": "^6",
+    "@playwright/test": "^1",
+    "@axe-core/playwright": "^4",
+    "@pos-base/escpos-transport": "workspace:*",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~5",
+    "eslint-plugin-react-hooks": "^5"
+  }
+}

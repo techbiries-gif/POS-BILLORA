@@ -1,0 +1,176 @@
+name: print-helper-android
+
+on:
+  push:
+    branches: ['**']
+    tags: ['print-helper-v*']
+    paths:
+      - 'apps/print-helper-android/**'
+      - 'apps/print-helper/contract/**'
+      - 'apps/print-helper/conformance/**'
+      - 'apps/print-helper/package.json'
+      - '.github/workflows/print-helper-android.yml'
+  pull_request:
+    paths:
+      - 'apps/print-helper-android/**'
+      - 'apps/print-helper/contract/**'
+      - 'apps/print-helper/conformance/**'
+      - 'apps/print-helper/package.json'
+      - '.github/workflows/print-helper-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/print-helper-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Generate the Gradle wrapper (the jar is not committed)
+        run: '[ -f gradle/wrapper/gradle-wrapper.jar ] || gradle wrapper'
+      - name: Unit tests and debug APK
+        run: ./gradlew test assembleDebug -PposHubDomain=example.invalid
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Manifest script tests
+        run: node --test ci/add-apk-to-manifest.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: print-helper-debug-apk
+          path: apps/print-helper-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  conformance:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: print-helper-debug-apk
+          path: apps/print-helper-android/app/build/outputs/apk/debug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Conformance suite against an API 34 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: apps/print-helper-android/ci/run-conformance.sh
+
+  device-tests:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Generate the Gradle wrapper (the jar is not committed)
+        working-directory: apps/print-helper-android
+        run: '[ -f gradle/wrapper/gradle-wrapper.jar ] || gradle wrapper'
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instrumentation tests (service lifecycle) and the reboot check, API 34 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: apps/print-helper-android/ci/run-device-tests.sh
+
+  # Tag print-helper-v* (or run by hand): signed, R8-minified release APK + manifest entry.
+  release:
+    if: startsWith(github.ref, 'refs/tags/print-helper-v') || github.event_name == 'workflow_dispatch'
+    needs: [build, device-tests]
+    runs-on: ubuntu-latest
+    env:
+      IS_TAG: ${{ startsWith(github.ref, 'refs/tags/print-helper-v') }}
+      POS_ANDROID_KEYSTORE_BASE64: ${{ secrets.POS_ANDROID_KEYSTORE_BASE64 }}
+      POS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.POS_ANDROID_KEYSTORE_PASSWORD }}
+      POS_ANDROID_KEY_ALIAS: ${{ secrets.POS_ANDROID_KEY_ALIAS }}
+      POS_ANDROID_KEY_PASSWORD: ${{ secrets.POS_ANDROID_KEY_PASSWORD }}
+      POS_HUB_DOMAIN: ${{ vars.POS_HUB_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check secrets (a tag build must be signed and point at the real hub)
+        run: |
+          missing=""
+          for name in POS_ANDROID_KEYSTORE_BASE64 POS_ANDROID_KEYSTORE_PASSWORD POS_ANDROID_KEY_ALIAS POS_ANDROID_KEY_PASSWORD POS_HUB_DOMAIN; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            if [ "$IS_TAG" = true ]; then
+              echo "::error::Missing for a tag build:$missing"
+              exit 1
+            fi
+            echo "::warning::Missing:$missing. Manual run: the APK will be unsigned and use example.invalid as hub domain."
+          fi
+      - name: Decode the keystore
+        run: |
+          if [ -n "$POS_ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$POS_ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "POS_ANDROID_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Generate the Gradle wrapper (the jar is not committed)
+        working-directory: apps/print-helper-android
+        run: '[ -f gradle/wrapper/gradle-wrapper.jar ] || gradle wrapper'
+      - name: Build the release APK into apps/print-helper/dist
+        working-directory: apps/print-helper-android
+        run: |
+          hub="${POS_HUB_DOMAIN:-example.invalid}"
+          ./gradlew assembleRelease releaseApk -PposHubDomain="$hub" -PposRequireSigned="$IS_TAG"
+      - name: Verify the signature
+        if: env.POS_ANDROID_KEYSTORE != ''
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          "$apksigner" verify --verbose --print-certs apps/print-helper/dist/pos-print-helper.apk
+      - name: Record the APK in dist/manifest.json
+        run: node apps/print-helper-android/ci/add-apk-to-manifest.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: print-helper-android-release
+          path: |
+            apps/print-helper/dist/pos-print-helper.apk
+            apps/print-helper/dist/manifest.json
+          if-no-files-found: error

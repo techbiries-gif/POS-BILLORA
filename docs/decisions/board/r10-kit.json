@@ -1,0 +1,962 @@
+[
+ {
+  "id": "r2-kit-hubdown",
+  "area": "Release 2 · Kitchen printing",
+  "question": "When the store hub is down mid-service, who prints the kitchen and bar tickets, and where?",
+  "why": "Today the hub prints everything, and when it is down each till prints receipts through its own print helper, only to printers on the store's private network. Kitchen and bar printers are on that same network, so the helper can reach them too. During an outage a missing kitchen ticket means food never gets cooked, which is worse than a late receipt. I recommend A: the till that sends the order prints straight to the kitchen and bar printers itself, using the same routing the hub uses. To do that, each till keeps a copy of the store's printer list and routing, which the hub already sends it. B is simpler but turns your servers into runners. C adds a second thing that can break.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "The sending till prints straight to the kitchen printers",
+    "summary": "The till's print helper sends each ticket to the right kitchen or bar printer, exactly as the hub would. If that printer can't be reached, the backup rules below apply, and the last fallback is the till's own printer with \"FOR GRILL\" in big letters.",
+    "pros": [
+     "The kitchen notices nothing: tickets still come out at the grill and the bar",
+     "Uses the print helper you already have on every PC and Android till, and the same private-network rule",
+     "When the hub comes back it receives the tickets' records and never prints them twice"
+    ],
+    "cons": [
+     "Each till needs the store's full printer list and routing, not just its receipt printer (a change to what the hub sends each till)",
+     "Two tills can hit the same kitchen printer at once; the helper must wait its turn and retry",
+     "More to test: every till must be able to reach every kitchen printer"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Kitchen copies print at the till; a runner takes them",
+    "summary": "With the hub down, every kitchen and bar ticket prints on the till's own receipt printer, headed \"FOR GRILL\" or \"FOR BAR\". Staff carry them to the kitchen.",
+    "pros": [
+     "Simplest: the till only ever talks to its own printer, which already works",
+     "No new routing on the till"
+    ],
+    "cons": [
+     "A server walks to the kitchen with every order during the outage, at the busiest moment",
+     "Tickets get lost or mixed between grill and bar",
+     "Receipt paper runs out faster"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "One till takes over as the print server",
+    "summary": "One till per store is marked \"backup hub\". When the hub is down, the other tills send their tickets to it, and it prints them to the kitchen printers.",
+    "pros": [
+     "Only one device talks to the kitchen printers, so no queueing between tills",
+     "Closer to how the hub works today"
+    ],
+    "cons": [
+     "If that till is off, busy or also cut off, no ticket prints anywhere",
+     "Tills would need to talk to each other, a new and risky connection",
+     "A lot more to build for a situation that should be rare"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "urgent": true
+ },
+ {
+  "id": "r2-kit-routing",
+  "area": "Release 2 · Kitchen printing",
+  "question": "How does each item know which printer to go to?",
+  "why": "The Raptor manual lets each item print to up to three kitchen printers (KP1 to KP3, page 26) and sends one order to several printers (FO6.1). Your menu is the same in every store, but each store has its own printers. So I recommend A: items go to named stations such as Grill, Bar and Cold kitchen, set once for the whole business, and each store says which printer is each station. Most items just follow their department, and you only set the exceptions.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "By department, with item exceptions, up to 3 stations",
+    "summary": "Each department has default stations (Drinks to Bar). Any item can override them, with up to 3 stations (Halo-Halo to Bar and Dessert). Each store maps each station to one of its printers.",
+    "pros": [
+     "Fast to set up: about 6 departments instead of 120 items",
+     "Handles the odd item, like a sizzling plate that needs both Grill and the Pass",
+     "Works with one menu for all stores: a small branch can point Grill and Cold kitchen to the same printer"
+    ],
+    "cons": [
+     "Two places to look when an item prints in the wrong place (the back office will show the final result)"
+    ],
+    "mock": null,
+    "sub": [
+     {
+      "id": "r2-kit-pass",
+      "area": "Release 2 · Kitchen printing",
+      "question": "Is there a full copy of every order for the pass or expediter?",
+      "why": "Raptor has \"Master KP\" ticks for a printer that gets a copy of everything. Bigger restaurants use one at the pass to check plates before they go out. I recommend A, an optional Pass station that stores without a pass can leave unmapped.",
+      "status": "open",
+      "recommended": "a",
+      "options": [
+       {
+        "id": "a",
+        "name": "Optional Pass station gets every item",
+        "summary": "Map the Pass station to a printer and it gets a full copy of each order and each change.",
+        "pros": [
+         "Pass staff see the whole table, so dishes go out together",
+         "Off by default; small branches ignore it"
+        ],
+        "cons": [
+         "One more ticket per order on paper"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "b",
+        "name": "No pass copy",
+        "summary": "Only the cooking stations get tickets.",
+        "pros": [
+         "Less paper, nothing to set up"
+        ],
+        "cons": [
+         "Mid-size restaurants with an expediter have to ask for it later"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "c",
+        "name": "Copy at the sending till's own printer",
+        "summary": "The server's till also prints a full order copy for the server to keep.",
+        "pros": [
+         "No extra printer needed"
+        ],
+        "cons": [
+         "Paper at every till for every order",
+         "Easily confused with the customer's bill"
+        ],
+        "mock": null,
+        "sub": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b",
+    "name": "By department only",
+    "summary": "All items in a department print to the same stations. To move one item, you move it to another department.",
+    "pros": [
+     "One setting per department; impossible to get wrong per item"
+    ],
+    "cons": [
+     "Departments also drive your reports, so moving an item for printing changes your sales figures",
+     "No item can go to two stations"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Set on each item",
+    "summary": "Every item has its own station list, as in Raptor's KP1 to KP3. There are no department defaults.",
+    "pros": [
+     "Exactly like the Raptor screen",
+     "Total control"
+    ],
+    "cons": [
+     "Setting up 120 items by hand, and every new item can be forgotten and print nowhere",
+     "The CSV import gets three more columns everyone must fill in"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "urgent": true
+ },
+ {
+  "id": "r2-kit-offline",
+  "area": "Release 2 · Kitchen printing",
+  "question": "What happens when a kitchen printer is offline or out of paper during service?",
+  "why": "Today a receipt printer fault makes the hub hold the job and show the problem on the till. For a kitchen that is not enough, because nobody at the grill is looking at the till. I recommend A. Each station gets a backup printer, and the hub (or the till, when the hub is down) moves the ticket there after a short wait. The ticket says where it was meant to go, and the till shows a warning.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Automatic move to a backup printer",
+    "summary": "Each station has a backup printer (for example, Grill's backup is Bar). If the station's printer fails, the ticket prints at the backup with \"FOR GRILL — GRILL PRINTER DOWN\" on top, and every till shows a banner until the printer is fixed.",
+    "pros": [
+     "Food keeps getting cooked even if nobody notices the printer",
+     "Works the same whether the hub or the till is printing"
+    ],
+    "cons": [
+     "Bar staff have to walk Grill tickets over",
+     "If both printers are down, the last fallback is the sending till's own printer"
+    ],
+    "mock": null,
+    "sub": [
+     {
+      "id": "r2-kit-reroute-when",
+      "area": "Release 2 · Kitchen printing",
+      "question": "When does a ticket move to the backup printer?",
+      "why": "A paper-out can be fixed in 30 seconds; an unplugged printer can't. I recommend A: move after 20 seconds for any fault, so a cook who is reloading paper doesn't get a double, and the kitchen never waits long.",
+      "status": "open",
+      "recommended": "a",
+      "options": [
+       {
+        "id": "a",
+        "name": "After 20 seconds, any fault",
+        "summary": "Paper out, cover open or no answer: if not fixed in 20 seconds, the ticket moves.",
+        "pros": [
+         "One simple rule, easy to explain to staff",
+         "A quick paper change doesn't move anything"
+        ],
+        "cons": [
+         "Up to 20 seconds' delay on the moved ticket"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "b",
+        "name": "At once if unreachable, wait for paper or cover",
+        "summary": "An unreachable printer moves the ticket right away; paper out and cover open wait until someone fixes them.",
+        "pros": [
+         "Paper-out tickets stay where the cook expects them"
+        ],
+        "cons": [
+         "If nobody notices the paper-out, the ticket waits for ever",
+         "Two rules to explain"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "c",
+        "name": "Immediately, any fault",
+        "summary": "Any fault moves the ticket straight away.",
+        "pros": [
+         "Zero delay"
+        ],
+        "cons": [
+         "Every paper change sends tickets to the bar",
+         "Cooks get used to tickets turning up in the wrong place"
+        ],
+        "mock": null,
+        "sub": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b",
+    "name": "Hold and ask the till",
+    "summary": "The ticket waits. The till that sent it shows \"Grill printer down\" with a button to send it to another printer.",
+    "pros": [
+     "Staff decide where it goes"
+    ],
+    "cons": [
+     "Relies on someone watching the till during a rush",
+     "The server may have walked away from the till"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Hold and retry, like receipts",
+    "summary": "The ticket waits and prints when the printer is fixed. The till shows the fault.",
+    "pros": [
+     "Nothing new to build: same as receipts in release 1"
+    ],
+    "cons": [
+     "Orders silently stop reaching the kitchen until someone checks",
+     "There is no backup at all"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-uncertain",
+  "area": "Release 2 · Kitchen printing",
+  "question": "If the connection drops in the middle of printing a ticket, do we print it again?",
+  "why": "Sometimes a printer takes part of a ticket and the connection drops, so the system can't know whether it printed. For invoices, release 1 never re-sends on its own and asks a person. A kitchen ticket is different: a duplicate wastes one dish, but a missing ticket loses a table's order. I recommend B: print it again automatically, clearly marked, so the cook can bin it if it is a double.",
+  "status": "open",
+  "recommended": "b",
+  "options": [
+   {
+    "id": "a",
+    "name": "Ask the server, like invoices",
+    "summary": "The till asks \"Did the Grill ticket for Table 12 print?\" with Yes and No. No prints it again.",
+    "pros": [
+     "Never a duplicate"
+    ],
+    "cons": [
+     "The server can't see the kitchen printer from the till",
+     "The order waits while nobody answers"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Print again, marked \"CHECK — MAY BE A DOUBLE\"",
+    "summary": "The hub or helper prints it again at once with that line on top. The cook checks against the ticket already on the rail.",
+    "pros": [
+     "The kitchen always gets the order",
+     "Nobody at the till has to answer anything"
+    ],
+    "cons": [
+     "Now and then a cook sees two copies and has to check"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Assume it printed and show a warning",
+    "summary": "Count it as printed and show \"Grill ticket may not have printed\" on the till.",
+    "pros": [
+     "No duplicates, no questions"
+    ],
+    "cons": [
+     "If it didn't print, the table's food is never made"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-changes",
+  "area": "Release 2 · Kitchen printing",
+  "question": "What prints when items are added, voided after sending, or the table is moved?",
+  "why": "Raptor prints a void ticket with \"[V]\" and the reason (\"Wrong Order\") to the printer that got the item (page 23). Its other example reprints the whole order with the void marked. Release 1 already asks for a supervisor PIN to void an item once it has been sent. I recommend A: short change tickets that only show what changed, with VOID as a reversed black band so it can't be missed. Moving a table prints a one-line slip to every station that still has food cooking for it.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Change tickets only",
+    "summary": "ADD prints only the new items. VOID prints the item in a black band with the reason and who approved it. MOVED prints \"Table 12 → Table 7\" to each station with open items.",
+    "pros": [
+     "Short tickets the cook reads in a second",
+     "A void can't be mistaken for a new order",
+     "No paper for stations that aren't affected"
+    ],
+    "cons": [
+     "The cook has to match an ADD or VOID to the earlier ticket (the ticket number helps)",
+     "Impact printers can't print black bands; they print \"*** VOID ***\" in red or in big letters instead"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Reprint the whole order with changes marked",
+    "summary": "Every change reprints the station's full list for the table: new items marked NEW, voided items crossed out.",
+    "pros": [
+     "The latest ticket is always the full picture",
+     "Like Raptor's right-hand example"
+    ],
+    "cons": [
+     "Long tickets for big tables, and cooks may cook a dish twice from two full tickets",
+     "More paper"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Add and void tickets, no slip for a move",
+    "summary": "Same as A for adds and voids. A move prints nothing; the next ticket for that table shows the new table number.",
+    "pros": [
+     "Less paper"
+    ],
+    "cons": [
+     "Food from before the move is carried to the old table",
+     "Runners have to check the till"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-ticket",
+  "area": "Release 2 · Kitchen printing",
+  "question": "What does a kitchen ticket look like?",
+  "why": "Raptor's ticket (page 23) is small type: order type, table, items, covers, cashier, time, receipt number. Kitchens read tickets from a metre away with their hands full. I recommend A: table and ticket number in double-size letters, items large, choices and notes indented under each item, and no prices. B copies Raptor. C is Raptor's \"individual\" printing (FO6.2), with one slip per item for stations where each cook takes one dish.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Big and clear, one ticket per station",
+    "summary": "Double-size table number and ticket number, items in large type, choices indented with \"›\", notes in a box, time sent and server at the bottom.",
+    "pros": [
+     "Readable from the rail at arm's length",
+     "Required choices like doneness stand out"
+    ],
+    "cons": [
+     "Longer tickets, so a bit more paper"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Compact, like Raptor",
+    "summary": "Normal-size text, like the Raptor examples: dine in, table, items, covers, cashier, time.",
+    "pros": [
+     "Least paper",
+     "Matches the reference"
+    ],
+    "cons": [
+     "Hard to read in a busy kitchen",
+     "Doneness and notes get lost"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "One slip per item",
+    "summary": "Each item prints on its own short slip with the table number, cut between slips.",
+    "pros": [
+     "Each cook takes their own slip",
+     "Raptor supports this as \"individual\" printing"
+    ],
+    "cons": [
+     "Lots of cuts and paper",
+     "Harder to see a whole table's order at once"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-send",
+  "area": "Release 2 · Kitchen printing",
+  "question": "When does an order go to the kitchen?",
+  "why": "In Raptor, items go to the kitchen when the order is sent (FO5.10 talks about \"pre-send\" and \"post-send\" voids). For take-out at the counter, the order is usually paid first. I recommend A: a Send key, plus an automatic send when the order is paid or the server leaves the table, so nothing is forgotten.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Send key, plus automatic send on pay or leaving",
+    "summary": "The server presses Send. Anything unsent goes on its own when the bill is paid, or when the server goes back to the table map.",
+    "pros": [
+     "Nothing is left unsent by mistake",
+     "Take-out works with no extra key: paying sends it"
+    ],
+    "cons": [
+     "To keep items back on purpose, the server marks them \"Hold\" (see courses)"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Send key only",
+    "summary": "Nothing goes to the kitchen until Send is pressed. Leaving with unsent items shows a warning.",
+    "pros": [
+     "Full control for the server"
+    ],
+    "cons": [
+     "Forgotten sends are the most common kitchen complaint",
+     "Take-out cashiers must press Send and then Pay"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Each item goes as soon as it is rung in",
+    "summary": "Every item prints the moment it is added.",
+    "pros": [
+     "The fastest possible kitchen"
+    ],
+    "cons": [
+     "One ticket per item: too much paper",
+     "Every typo becomes a post-send void needing a supervisor PIN"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-courses",
+  "area": "Release 2 · Kitchen printing",
+  "question": "Do we support courses and \"fire\"?",
+  "why": "The Raptor manual has no courses. Filipino family-style service usually brings dishes as they are ready, but some places want starters first. I recommend A: no courses. A server can hold items back (\"Hold\") and send them later, and the \"Kitchen message\" key (Raptor FO11, for example \"Rush Table 12\") covers the rest. Courses can be added later, because every send is already recorded.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "No courses; hold and send later",
+    "summary": "Items can be marked Hold so they don't go with the next send. Sending them later prints a normal ADD ticket.",
+    "pros": [
+     "Simplest for servers and cooks",
+     "Fits family-style service"
+    ],
+    "cons": [
+     "The kitchen doesn't know mains are coming, so it can't prep ahead"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Course sections on the ticket, with a fire slip",
+    "summary": "Items carry a course number. Everything prints at once, grouped COURSE 1 NOW / COURSE 2 HOLD. A \"Fire course 2\" key prints a short FIRE slip.",
+    "pros": [
+     "The kitchen can prep held dishes",
+     "Common in fine dining"
+    ],
+    "cons": [
+     "One more thing for servers to set on each item",
+     "Two tickets per course to manage on the rail"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Held courses print only when fired",
+    "summary": "Course 2 items stay on the till until \"Fire course 2\", then print as a normal ticket marked COURSE 2.",
+    "pros": [
+     "The kitchen only sees what to cook now"
+    ],
+    "cons": [
+     "No prep warning",
+     "If the server forgets to fire, the mains never come"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-kds",
+  "area": "Release 2 · Kitchen printing",
+  "question": "Do we build a kitchen display screen (KDS) in release 2?",
+  "why": "Raptor has KDS permissions (\"KDS Process\", \"KDS Served\", page 22) but no KDS pages. A KDS would run on the hub. When the hub is down, the screens go blank and tills can't reach them, while printers keep working through the print helpers. I recommend A: printers only in release 2, with sends recorded so a KDS can be added later. If you pick B or C, I'll bring a screen design in the next round.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Not in release 2; printers only",
+    "summary": "Every station uses a printer. A KDS can be added in a later release.",
+    "pros": [
+     "All effort goes into printing, which also works when the hub is down",
+     "No screens to buy or mount"
+    ],
+    "cons": [
+     "No cook timing or \"bump\" data for reports yet"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Optional KDS per station",
+    "summary": "A station can be a screen (a TV or tablet in a browser) instead of a printer. Cooks tap to clear dishes. When the hub is down, that station falls back to its backup printer.",
+    "pros": [
+     "Less paper and cook-time reports for kitchens that want it"
+    ],
+    "cons": [
+     "About a third more work in release 2",
+     "During a hub outage, the station switches to paper mid-service"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "KDS first, printers as backup",
+    "summary": "Every station is a screen by default; printers are only for outages.",
+    "pros": [
+     "The most modern kitchen"
+    ],
+    "cons": [
+     "Every store needs screens",
+     "Every hub outage becomes a switch to paper",
+     "The most to build"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-mod-model",
+  "area": "Release 2 · Modifiers",
+  "question": "How are modifiers (choices like doneness, sides and paid add-ons) set up?",
+  "why": "Raptor uses three things: kitchen instructions, which are preset notes (FO7.1, FO7.3); \"linked menus\", which pop up a choice screen after an item (FO10.3); and add-ons as separate items at ₱0.00 or their own price. Nothing forces a choice, so a steak can be sent without a doneness. I recommend A: modifier groups with rules, for example \"pick exactly 1 doneness\" or \"up to 3 add-ons\", where each choice can carry a price. It is the clearest for staff, and the tax rules can be set once.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Modifier groups with rules and prices",
+    "summary": "A group (Doneness, Side, Add-ons) has a minimum and maximum. Each choice has a price, ₱0 or more. The till won't send the item until the required groups are filled.",
+    "pros": [
+     "A steak can't reach the grill without a doneness",
+     "Add-on prices are set once and reused on many items",
+     "Easy to report on (how many extra eggs we sold)"
+    ],
+    "cons": [
+     "More to build than Raptor's linked menus",
+     "Owners have to learn \"required\" and \"up to\" settings"
+    ],
+    "mock": null,
+    "sub": [
+     {
+      "id": "r2-kit-mod-levels",
+      "area": "Release 2 · Modifiers",
+      "question": "Can a modifier's price change by sales category (dine-in, take-out, delivery)?",
+      "why": "Items have 10 price levels, and the sales category picks which one applies (Raptor FO8.5; release 1 has this). Many Philippine restaurants charge more on Grab and foodpanda. I recommend B, so an extra egg costs more on delivery in the same way the dish does.",
+      "status": "open",
+      "recommended": "b",
+      "options": [
+       {
+        "id": "a",
+        "name": "One price everywhere",
+        "summary": "Extra egg is +₱25 in every sales category.",
+        "pros": [
+         "Simplest to set up"
+        ],
+        "cons": [
+         "Delivery mark-ups miss the add-ons, so you lose margin on every delivery add-on"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "b",
+        "name": "Same 10 price levels as items",
+        "summary": "Each choice can have a price per level. Blank levels use level 1.",
+        "pros": [
+         "Works like items already do",
+         "Delivery and dine-in prices stay consistent"
+        ],
+        "cons": [
+         "More columns in the back office (usually only 1 or 2 are filled)"
+        ],
+        "mock": null,
+        "sub": []
+       },
+       {
+        "id": "c",
+        "name": "A % mark-up per sales category",
+        "summary": "Delivery adds, say, 15 % to every add-on price.",
+        "pros": [
+         "One number to set"
+        ],
+        "cons": [
+         "Odd prices like ₱28.75",
+         "Behaves differently from items"
+        ],
+        "mock": null,
+        "sub": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b",
+    "name": "Raptor style: linked menus of items",
+    "summary": "After an item, a menu of other items pops up. Add-ons are ordinary items sold at ₱0.00 or their own price.",
+    "pros": [
+     "Close to the reference manual",
+     "Nothing new in the price engine"
+    ],
+    "cons": [
+     "Nothing forces a required choice",
+     "Add-ons show as separate lines that look like full dishes",
+     "Each add-on needs its own tax and discount settings, which can be set wrong"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Notes only; add-ons sold as items",
+    "summary": "Free preset notes (\"no onions\", \"medium rare\") go to the kitchen. Anything with a price is rung up as a normal item.",
+    "pros": [
+     "The least to build"
+    ],
+    "cons": [
+     "Doneness is optional, so mistakes reach the grill",
+     "Cashiers forget to ring up the paid extras, so you lose sales"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "urgent": true
+ },
+ {
+  "id": "r2-kit-mod-tax",
+  "area": "Release 2 · Modifiers",
+  "question": "How are paid add-ons taxed and discounted, and how do they show on the BIR sales invoice?",
+  "why": "This decides the SC/PWD and VAT figures, so it matters for accreditation. The Philippine documents say nothing about add-ons. Raptor prints them as their own lines under the item (\"**Chilli Sauce 0.00\", page 23). I recommend A: an add-on belongs to its dish. It takes the dish's VAT class, SC/PWD eligibility and service charge, and prints as its own indented line with its amount, so the invoice lists every peso. Example, a solo senior with Sizzling Sisig ₱295 + Egg on top ₱25 + Garlic Rice ₱55 + Calamansi Juice ₱75 = ₱450: A and C give VAT-exempt ₱401.78, 20 % discount ₱80.35, due ₱321.43. With B, if the egg is set as not eligible, the due is ₱328.57. I'll confirm this with the BIR consultant.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Belongs to its dish, printed as its own line",
+    "summary": "The add-on uses the dish's tax class, SC/PWD and service charge. The invoice shows \"+ Egg on top  25.00\" indented under the dish. Free choices print without an amount.",
+    "pros": [
+     "Every peso on the invoice has a description, which is what BIR expects of an invoice",
+     "A senior's add-on gets the same discount as the dish, so there's no argument at the counter",
+     "There is no tax setting per add-on to get wrong"
+    ],
+    "cons": [
+     "Invoices are a few lines longer"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Each add-on has its own tax settings",
+    "summary": "Each add-on choice has its own VAT class and SC/PWD flag, set in the back office, and prints as its own line.",
+    "pros": [
+     "Can exclude add-ons from SC/PWD"
+    ],
+    "cons": [
+     "Owners can set it wrong and cause SC/PWD complaints and audit risk",
+     "More settings and more test cases"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Folded into the dish line",
+    "summary": "The invoice shows one line, \"Sizzling Sisig w/ Egg  320.00\". The kitchen ticket still lists the choices.",
+    "pros": [
+     "Shortest invoice"
+    ],
+    "cons": [
+     "The invoice no longer shows what the extra ₱25 was for",
+     "Item sales reports can't separate add-ons"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ],
+  "urgent": true
+ },
+ {
+  "id": "r2-kit-mod-screen",
+  "area": "Release 2 · Modifiers",
+  "question": "How does the cashier pick modifiers on the till?",
+  "why": "You chose a search and keypad first sales screen. The choices must not slow that down. I recommend A: a panel opens over the menu as soon as an item with required choices is added. Required groups come first, and the item can't be added until they're filled. The running price shows on the Add button.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Panel over the menu",
+    "summary": "A panel with each group as a row of large buttons. Required groups are marked, the price updates live, and there are Add and Cancel buttons.",
+    "pros": [
+     "One tap per choice, all on one screen",
+     "Required choices are impossible to skip"
+    ],
+    "cons": [
+     "Hides the menu while open"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Step-by-step screens",
+    "summary": "One full screen per group (Doneness, then Side, then Add-ons), with Next and Back.",
+    "pros": [
+     "Very clear for new staff"
+    ],
+    "cons": [
+     "More taps, which is slow at the counter during lunch rush"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Choices on the order line",
+    "summary": "The item is added at once. Missing required choices show as amber chips on the order line, and Send is blocked until they are filled.",
+    "pros": [
+     "Fastest for regulars who ring in many items first"
+    ],
+    "cons": [
+     "Easy to leave lines incomplete",
+     "Small targets on the order list"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-notes",
+  "area": "Release 2 · Modifiers",
+  "question": "Can staff type their own kitchen notes?",
+  "why": "Raptor has both preset kitchen instructions (FO7.3, set in the back office) and a keyboard for custom notes (FO7.2, \"MAYO\"). Notes are free and go only to the kitchen, never on the invoice. I recommend A, both, with typed notes limited to 40 characters so they fit on one ticket line.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Preset notes plus free text (40 characters)",
+    "summary": "Common notes (\"No onions\", \"Less sugar\", \"Sauce on the side\") are one tap. A keyboard is there for anything else.",
+    "pros": [
+     "Matches Raptor",
+     "Fast for common requests, and flexible for the rest"
+    ],
+    "cons": [
+     "Typed notes can be misspelled or rude, though they never reach the customer"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Preset notes only",
+    "summary": "Only notes from the back office list can be used.",
+    "pros": [
+     "Consistent wording the kitchen knows"
+    ],
+    "cons": [
+     "The odd request has to be shouted or walked over"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Free text only",
+    "summary": "A keyboard for every note.",
+    "pros": [
+     "Nothing to set up"
+    ],
+    "cons": [
+     "Slow, and every server writes it differently"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-combo",
+  "area": "Release 2 · Modifiers",
+  "question": "How do set meals and combos work?",
+  "why": "Raptor's set menu (FO8.8, page 31): ringing in \"Set Menu A\" at 6.50 pulls in its parts at 0.00, and each part goes to its own kitchen printer. Filipino sets usually offer a choice, such as an iced tea or a calamansi juice upgrade for +₱20. I recommend A: a set is an item whose parts are choice groups. The set price is on the set line, the parts print under it with no amount, and an upgrade is a priced choice taxed like the set (same rule as add-ons).",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Set item with choice groups",
+    "summary": "Tapsilog Set ₱245: Beef Tapa, Garlic Rice and Fried Egg are fixed; Drink is a choice of Iced Tea (included) or Calamansi Juice (+₱20). Each part prints at its own station.",
+    "pros": [
+     "Covers most Filipino sets and value meals",
+     "Reuses the modifier groups, so it's not a second system",
+     "Each part goes to the right printer"
+    ],
+    "cons": [
+     "SC/PWD and voids work on the whole set, not on one part"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Fixed sets only, like Raptor",
+    "summary": "A set always has the same parts. Upgrades are rung up as separate items.",
+    "pros": [
+     "Exactly the reference behaviour",
+     "Simple"
+    ],
+    "cons": [
+     "Needs a separate set for every drink choice, or manual upgrade lines"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Combos as an automatic discount",
+    "summary": "Items are rung up separately, and the price drops when a combo is detected.",
+    "pros": [
+     "Flexible ordering"
+    ],
+    "cons": [
+     "That is a promotion, which belongs to release 3",
+     "It changes the discount totals on the Z reading"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ },
+ {
+  "id": "r2-kit-mod-setup",
+  "area": "Release 2 · Modifiers",
+  "question": "How are modifiers set up in the back office?",
+  "why": "One menu and price list for all stores (round 3). Most restaurants reuse the same groups (\"Rice choice\" on 30 rice meals). I recommend A: a library of shared groups, each attached to as many items as you like, with a CSV import alongside the existing item import.",
+  "status": "open",
+  "recommended": "a",
+  "options": [
+   {
+    "id": "a",
+    "name": "Shared group library, attached to items",
+    "summary": "Create \"Rice choice\" once and tick the items that use it. Changing a price changes it everywhere.",
+    "pros": [
+     "Fast to keep up to date",
+     "Same behaviour on every item"
+    ],
+    "cons": [
+     "One extra screen to learn"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "b",
+    "name": "Defined on each item",
+    "summary": "Each item has its own groups and choices.",
+    "pros": [
+     "Everything about an item is on one page"
+    ],
+    "cons": [
+     "Changing the price of an extra egg means editing dozens of items",
+     "Easy for the same choice to have different prices"
+    ],
+    "mock": null,
+    "sub": []
+   },
+   {
+    "id": "c",
+    "name": "Attached by department",
+    "summary": "Groups attach to a department, so all Grill items get Doneness.",
+    "pros": [
+     "Least clicking"
+    ],
+    "cons": [
+     "Wrong for exceptions (Inihaw na Liempo doesn't need doneness)",
+     "Moving an item to another department changes its choices"
+    ],
+    "mock": null,
+    "sub": []
+   }
+  ]
+ }
+]

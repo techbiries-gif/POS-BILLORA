@@ -1,0 +1,212 @@
+/* Payment screen — Daylight. Two columns on wide screens, stacked below 900px. */
+.pay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--dl-space-5);
+  padding: var(--dl-space-5);
+  min-height: 100%;
+  background: var(--dl-bg);
+}
+@media (max-width: 900px) {
+  .pay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pay :focus-visible {
+  outline: 2px solid var(--dl-focus);
+  outline-offset: 2px;
+}
+.pay__left,
+.pay__right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-3);
+  min-width: 0;
+}
+.pay__title {
+  margin: 0;
+  font-family: var(--dl-font-display);
+  font-size: var(--dl-text-xl);
+}
+.pay__label {
+  font-size: var(--dl-text-sm);
+  font-weight: 600;
+  color: var(--dl-muted);
+}
+.pay__muted {
+  color: var(--dl-muted);
+}
+.pay__mono {
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.pay__due {
+  display: flex;
+  flex-direction: column;
+  padding: var(--dl-space-4) var(--dl-space-5);
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+}
+.pay__due-value {
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 3.5rem;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.pay__remaining {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--dl-text-lg, 1.25rem);
+  font-weight: 600;
+}
+.pay__payments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pay__payment {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--dl-space-3);
+  align-items: center;
+  padding: var(--dl-space-2) 0;
+  border-bottom: 1px solid var(--dl-border);
+}
+.pay__breakdown {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pay__row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--dl-space-2) 0;
+  border-bottom: 1px solid var(--dl-border);
+}
+.pay__row dt {
+  color: var(--dl-muted);
+}
+.pay__row dd {
+  margin: 0;
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.pay__tenders,
+.pay__quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--dl-space-2);
+}
+.pay__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-1);
+}
+.pay__input {
+  min-height: 56px;
+  padding: 0 var(--dl-space-3);
+  font: inherit;
+  font-family: var(--dl-font-mono);
+  font-size: var(--dl-text-lg, 1.25rem);
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+}
+.pay__entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--dl-space-2) var(--dl-space-3);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  background: var(--dl-surface);
+}
+.pay__entry-value {
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--dl-text-xl);
+}
+.pay__pad {
+  outline: none;
+}
+.pay__error {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--dl-danger);
+  font-weight: 600;
+}
+.pay__actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--dl-space-2);
+}
+
+/* Completed */
+.pay--done {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.pay__done {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dl-space-4);
+  padding: var(--dl-space-6);
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius);
+  text-align: center;
+}
+.pay__doc {
+  margin: 0;
+  color: var(--dl-muted);
+}
+.pay__change {
+  display: flex;
+  flex-direction: column;
+}
+.pay__change-label {
+  font-weight: 600;
+  color: var(--dl-muted);
+}
+.pay__change-value {
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 4rem;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--dl-accent);
+}
+
+/* Unprinted-sale banner (SignedIn) */
+.unprinted {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dl-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--dl-space-3) var(--dl-space-4);
+  /* Calm full-width alert: tinted background, danger text, hairline bottom border, no side stripe.
+     --dl-danger (#b3261e) on --dl-danger-soft (#fbe9e7) is about 5.6:1 (WCAG AA). */
+  background: var(--dl-danger-soft);
+  color: var(--dl-danger);
+  border-bottom: 1px solid var(--dl-border);
+  font-weight: 600;
+}
+
+.unprinted > span::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  margin-inline-end: var(--dl-space-2);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.875em;
+  line-height: 1;
+}
